@@ -233,6 +233,33 @@ private lemma sp_pathLoopDist_third_eq_zero {f : D 1 ℝ} (hf : NoNegJump f) (s 
   have hnonneg := pathLoopDist_nonneg hf (by norm_num : (0 : ℝ) ≤ 1 / 3) s t
   linarith
 
+private lemma sp_pathLoopDist_one_eq_zero_of_pathLabelVar_zero {f : D 1 ℝ} (hf : NoNegJump f)
+    {s t : I} (hzero : pathLabelVar (1 / 3) f s t = 0) :
+    pathLoopDist 1 f s t = 0 := by
+  have h := sp_pathLoopDist_le_three_pathLabelVar hf s t
+  rw [hzero, mul_zero] at h
+  exact le_antisymm h (pathLoopDist_nonneg hf (by norm_num : (0 : ℝ) ≤ 1) s t)
+
+private lemma sp_pathLoopDist_triangle_le {f : D 1 ℝ} (hf : NoNegJump f) (s t u : I) :
+    pathLoopDist 1 f s u ≤ pathLoopDist 1 f s t + pathLoopDist 1 f t u := by
+  obtain ⟨d, hd⟩ := NoNegJump.exists_pathLoopDist hf (by norm_num : (0 : ℝ) ≤ 1)
+  simpa [hd] using d.triangle s t u
+
+private lemma sp_pathLoopDist_comm {f : D 1 ℝ} (hf : NoNegJump f) (s t : I) :
+    pathLoopDist 1 f s t = pathLoopDist 1 f t s := by
+  obtain ⟨d, hd⟩ := NoNegJump.exists_pathLoopDist hf (by norm_num : (0 : ℝ) ≤ 1)
+  simpa [hd] using d.comm s t
+
+private lemma sp_pathLoopDist_le_of_labelVar_zero {f : D 1 ℝ} (hf : NoNegJump f) {u a b : I} {R : ℝ}
+    (hzero : pathLabelVar (1 / 3) f a b = 0) (hub : pathLoopDist 1 f u b ≤ R) :
+    pathLoopDist 1 f u a ≤ R := by
+  have hba : pathLoopDist 1 f b a = 0 := by
+    rw [sp_pathLoopDist_comm hf]
+    exact sp_pathLoopDist_one_eq_zero_of_pathLabelVar_zero hf hzero
+  have htri := sp_pathLoopDist_triangle_le hf u b a
+  rw [hba, add_zero] at htri
+  exact htri.trans hub
+
 /-! ### Geometry of the spine loops -/
 
 private lemma sp_measureReal_eq_of_subset_singleton {s t : Set ℝ} (hst : s ⊆ t) {a : ℝ}
@@ -474,6 +501,131 @@ private lemma sp_spine_labelVar_inl_shift_w_le_z {ι : Type*} (S : SpineLoops ι
   rw [tsum_eq_single i (fun r hr => hterm_zero r hr)]
   exact hterm_i
 
+private lemma sp_spine_position_inl_mem {ι : Type*} (S : SpineLoops ι) (r : ι) (h : ℝ) :
+    0 ≤ S.position r (.inl h) ∧ S.position r (.inl h) ≤ S.w r := by
+  have hnonneg : 0 ≤ volume.real (Icc (0 : ℝ) h ∩ Ioo (S.c r) (S.c r + S.w r)) :=
+    measureReal_nonneg
+  have hle : volume.real (Icc (0 : ℝ) h ∩ Ioo (S.c r) (S.c r + S.w r)) ≤ S.w r := by
+    have hle' : volume.real (Ioo (S.c r) (S.c r + S.w r)) = S.w r := by
+      rw [Real.volume_real_Ioo_of_le (by linarith [S.w_pos r])]
+      ring
+    have hfin : volume (Ioo (S.c r) (S.c r + S.w r)) ≠ ⊤ :=
+      ne_top_of_le_ne_top (SpineLoops.volume_Icc_ne_top (S.c r) (S.c r + S.w r))
+        (measure_mono Set.Ioo_subset_Icc_self)
+    have hmono := measureReal_mono (Set.inter_subset_right :
+      Icc (0 : ℝ) h ∩ Ioo (S.c r) (S.c r + S.w r) ⊆ Ioo (S.c r) (S.c r + S.w r)) hfin
+    rwa [hle'] at hmono
+  simp only [SpineLoops.position]
+  constructor <;> linarith
+
+private noncomputable def sp_spine_baseTerm {ι : Type*} (S : SpineLoops ι) (a b : ℝ) (r : ι) : ℝ :=
+  |S.position r (.inl a) - S.position r (.inl b)| -
+    (S.position r (.inl a) - S.position r (.inl b)) ^ 2 / (S.w r + S.z r)
+
+private lemma sp_spine_summable_baseTerm {ι : Type*} (S : SpineLoops ι)
+    {H : ℝ} (hH : 0 < H) (hS : ∀ i, S.c i + S.w i ≤ H) (a b : ℝ) :
+    Summable (sp_spine_baseTerm S a b) := by
+  refine Summable.of_nonneg_of_le (f := S.w) ?_ ?_ (S.summable_w hH hS)
+  · intro r
+    have ha := sp_spine_position_inl_mem S r a
+    have hb := sp_spine_position_inl_mem S r b
+    have hd : |S.position r (.inl a) - S.position r (.inl b)| ≤ S.w r := by
+      rw [abs_le]
+      constructor <;> linarith [ha.1, ha.2, hb.1, hb.2]
+    have hden : 0 < S.w r + S.z r := add_pos (S.w_pos r) (S.z_pos r)
+    have hsq : (S.position r (.inl a) - S.position r (.inl b)) ^ 2 / (S.w r + S.z r) ≤
+        |S.position r (.inl a) - S.position r (.inl b)| := by
+      have hrew : (S.position r (.inl a) - S.position r (.inl b)) ^ 2 =
+          |S.position r (.inl a) - S.position r (.inl b)| ^ 2 := by
+        rw [sq_abs]
+      rw [hrew, div_le_iff₀ hden]
+      nlinarith [abs_nonneg (S.position r (.inl a) - S.position r (.inl b)), S.z_pos r]
+    dsimp [sp_spine_baseTerm]
+    linarith
+  · intro r
+    have ha := sp_spine_position_inl_mem S r a
+    have hb := sp_spine_position_inl_mem S r b
+    have hd : |S.position r (.inl a) - S.position r (.inl b)| ≤ S.w r := by
+      rw [abs_le]
+      constructor <;> linarith [ha.1, ha.2, hb.1, hb.2]
+    have hden : 0 < S.w r + S.z r := add_pos (S.w_pos r) (S.z_pos r)
+    have hsq : 0 ≤ (S.position r (.inl a) - S.position r (.inl b)) ^ 2 / (S.w r + S.z r) :=
+      div_nonneg (sq_nonneg _) hden.le
+    dsimp [sp_spine_baseTerm]
+    linarith
+
+private lemma sp_tsum_eq_add_ite_of_summable {ι : Type*} [DecidableEq ι] {f g : ι → ℝ}
+    (hg : Summable g) {i : ι} {A : ℝ}
+    (h : ∀ r, f r = g r + (if r = i then A else 0)) :
+    ∑' r, f r = (∑' r, g r) + A := by
+  have hsi : Summable (fun r => if r = i then A else 0) :=
+    (hasSum_ite_eq i A).summable
+  have hfg : f = fun r => g r + (if r = i then A else 0) := funext h
+  rw [hfg, hg.tsum_add hsi, tsum_ite_eq i (fun _ => A)]
+
+private lemma sp_spine_labelVar_inl0_inr_le {ι : Type*} [Countable ι] (S : SpineLoops ι)
+    {H : ℝ} (hH : 0 < H) (hSH : ∀ i, S.c i + S.w i ≤ H) (i : ι) {y : ℝ}
+    (hy0 : 0 ≤ y) :
+    S.labelVar (.inl 0) (.inr (i, y)) ≤ S.labelVar (.inl 0) (.inl (S.c i)) + y := by
+  classical
+  let term : ι → ℝ := fun r =>
+    |S.position r (.inl 0) - S.position r (.inr (i, y))| -
+      (S.position r (.inl 0) - S.position r (.inr (i, y))) ^ 2 / (S.w r + S.z r)
+  let A : ℝ := y - y ^ 2 / (S.w i + S.z i)
+  have hsumm : Summable (sp_spine_baseTerm S 0 (S.c i)) :=
+    sp_spine_summable_baseTerm S hH hSH 0 (S.c i)
+  have hterm : ∀ r, term r = sp_spine_baseTerm S 0 (S.c i) r + (if r = i then A else 0) := by
+    intro r
+    by_cases hri : r = i
+    · subst i
+      have hpos0 : S.position r (.inl 0) = S.w r := S.position_inl_zero r
+      have hposb : S.position r (.inl (S.c r)) = S.w r := by
+        have hvol := sp_spine_self_gap_volume S r (t := 0) le_rfl (S.w_pos r).le
+        simp only [add_zero] at hvol
+        simp only [SpineLoops.position]
+        rw [hvol]
+        ring
+      have hpos2 : S.position r (.inr (r, y)) = S.w r + y := by
+        simp [SpineLoops.position]
+      have hterm_i : term r = A := by
+        dsimp [term, A]
+        rw [hpos0, hpos2]
+        have hsub : S.w r - (S.w r + y) = -y := by ring
+        rw [hsub, abs_neg, abs_of_nonneg hy0]
+        ring
+      have hbase_i : sp_spine_baseTerm S 0 (S.c r) r = 0 := by
+        dsimp [sp_spine_baseTerm]
+        rw [hpos0, hposb]
+        simp
+      rw [hterm_i, hbase_i]
+      simp
+    · have hpos : S.position r (.inr (i, y)) = S.position r (.inl (S.c i)) := by
+        simp [SpineLoops.position, hri]
+      dsimp [term, sp_spine_baseTerm]
+      rw [hpos]
+      simp [hri]
+  have htsum := sp_tsum_eq_add_ite_of_summable hsumm hterm
+  have htsum' : (∑' r, (|S.position r (.inl 0) - S.position r (.inr (i, y))| -
+      (S.position r (.inl 0) - S.position r (.inr (i, y))) ^ 2 / (S.w r + S.z r))) =
+      (∑' r, sp_spine_baseTerm S 0 (S.c i) r) + A := by
+    simpa [term] using htsum
+  have htsum_base : (∑' r, (|S.position r (.inl 0) - S.position r (.inl (S.c i))| -
+      (S.position r (.inl 0) - S.position r (.inl (S.c i))) ^ 2 / (S.w r + S.z r))) =
+      ∑' r, sp_spine_baseTerm S 0 (S.c i) r :=
+    tsum_congr fun r => rfl
+  have hA : A ≤ y := by
+    dsimp [A]
+    have hden : 0 < S.w i + S.z i := add_pos (S.w_pos i) (S.z_pos i)
+    have hnn : 0 ≤ y ^ 2 / (S.w i + S.z i) := div_nonneg (sq_nonneg _) hden.le
+    linarith
+  have hlabel : S.labelVar (.inl 0) (.inr (i, y)) = S.labelVar (.inl 0) (.inl (S.c i)) + A := by
+    unfold SpineLoops.labelVar
+    have htr : S.trunk (.inr (i, y)) = S.trunk (.inl (S.c i)) := rfl
+    rw [htr, htsum', htsum_base]
+    ring
+  calc S.labelVar (.inl 0) (.inr (i, y)) = S.labelVar (.inl 0) (.inl (S.c i)) + A := hlabel
+    _ ≤ S.labelVar (.inl 0) (.inl (S.c i)) + y := by linarith
+
 private noncomputable def sp_radius (n : ℕ) : ℝ := ((1 / 2 : ℝ) ^ n)
 
 private lemma sp_radius_pos (n : ℕ) : 0 < sp_radius n := by
@@ -491,6 +643,7 @@ private lemma tendsto_sp_radius_nhdsGT :
 private def DyadicGood (f : D 1 ℝ) (z : C(I, ℝ)) (u : I) (δ : ℝ) (n : ℕ) : Prop :=
   ∃ a b : I, SeparatingPair f a u b ∧ z a ≤ z u - sp_radius n ∧
     z b ≤ z u - sp_radius n ∧
+    pathLoopDist 1 f u a ≤ (sp_radius n) ^ (2 * (1 - δ)) ∧
     pathLoopDist 1 f u b ≤ (sp_radius n) ^ (2 * (1 - δ))
 
 private lemma exists_inv_nat_succ_lt {a : ℝ} (ha : 0 < a) :
@@ -619,9 +772,10 @@ private lemma sp_dyadicGood_of_spineEvent
       exact hlab
     have hdist : pathLoopDist 1 f u (time (.inl h)) ≤ r ^ (2 * (1 - δ)) :=
       hdist_bound _ (by linarith [hvar_le, hr0_nonneg])
-    refine ⟨a, time (.inl h), hsep, ?_, hzl, hdist⟩
-    rw [hz_eq]
-    exact hzl
+    refine ⟨a, time (.inl h), hsep, ?_, hzl, ?_, hdist⟩
+    · rw [hz_eq]
+      exact hzl
+    · exact sp_pathLoopDist_le_of_labelVar_zero hfno hzero hdist
   · have hvalid0 : S.Valid H (.inl 0) := ⟨le_rfl, hH.le⟩
     have hvalid_pci : S.Valid H (.inl (S.c i)) := by
       constructor
@@ -668,9 +822,10 @@ private lemma sp_dyadicGood_of_spineEvent
         sp_label_eq_of_pathLabelVar_zero hfno hHolder hzero
       have hdist : pathLoopDist 1 f u (time (.inl (S.c i))) ≤ r ^ (2 * (1 - δ)) :=
         hdist_bound _ (by linarith [hvar_to_ci, hr0_nonneg])
-      refine ⟨a, time (.inl (S.c i)), hsep, ?_, hzy_ci, hdist⟩
-      rw [hz_eq]
-      exact hzy_ci
+      refine ⟨a, time (.inl (S.c i)), hsep, ?_, hzy_ci, ?_, hdist⟩
+      · rw [hz_eq]
+        exact hzy_ci
+      · exact sp_pathLoopDist_le_of_labelVar_zero hfno hzero hdist
     · have hy'pos : 0 < y' := lt_of_le_of_ne hy'.1 (Ne.symm hy'zero)
       by_cases hy'w : y' = S.w i
       · have hzy_w : z (time (.inl (S.c i + S.w i))) ≤ z u - sp_radius n := by
@@ -686,10 +841,11 @@ private lemma sp_dyadicGood_of_spineEvent
           (sp_spine_right_endpoint_not_mem_gap S i)
         have hz_eq : z a = z (time (.inl (S.c i + S.w i))) :=
           sp_label_eq_of_pathLabelVar_zero hfno hHolder hzero
-        refine ⟨a, time (.inl (S.c i + S.w i)), hsep, ?_, hzy_w,
+        refine ⟨a, time (.inl (S.c i + S.w i)), hsep, ?_, hzy_w, ?_,
           hdist_bound _ hvar_to_pcw⟩
-        rw [hz_eq]
-        exact hzy_w
+        · rw [hz_eq]
+          exact hzy_w
+        · exact sp_pathLoopDist_le_of_labelVar_zero hfno hzero (hdist_bound _ hvar_to_pcw)
       · have hy'ltw : y' < S.w i := lt_of_le_of_ne hy'.2 hy'w
         by_cases hyzi : y = S.z i
         · have hvalid_inr : S.Valid H (.inr (i, S.z i)) := ⟨(S.z_pos i).le, le_rfl⟩
@@ -718,14 +874,24 @@ private lemma sp_dyadicGood_of_spineEvent
             (sp_spine_right_endpoint_not_mem_gap S i)
           have hz_eq : z a = z (time (.inl (S.c i + S.w i))) :=
             sp_label_eq_of_pathLabelVar_zero hfno hHolder hzero
-          refine ⟨a, time (.inl (S.c i + S.w i)), hsep, ?_, hzy_w,
+          refine ⟨a, time (.inl (S.c i + S.w i)), hsep, ?_, hzy_w, ?_,
             hdist_bound _ hvar_to_pcw⟩
-          rw [hz_eq]
-          exact hzy_w
+          · rw [hz_eq]
+            exact hzy_w
+          · exact sp_pathLoopDist_le_of_labelVar_zero hfno hzero (hdist_bound _ hvar_to_pcw)
         · have hyltz : y < S.z i := lt_of_le_of_ne hy.2 hyzi
           have hsep := hloop i y y' hy.1 hyltz hy'pos hy'ltw
+          have hvalid_inr : S.Valid H (.inr (i, y)) := ⟨hy.1, hy.2⟩
+          have hv0inr := hvalid (.inl 0) (.inr (i, y)) hvalid0 hvalid_inr
+          rw [htime0] at hv0inr
+          have hlab_inr : S.labelVar (.inl 0) (.inr (i, y)) ≤ 2 * r0 := by
+            have hle := sp_spine_labelVar_inl0_inr_le S hH hSH i hy.1
+            linarith [hle, hlab, hyle]
+          have hvar_to_inr : pathLabelVar (1 / 3) f u (time (.inr (i, y))) ≤ 2 * r0 := by
+            rw [hv0inr]
+            exact hlab_inr
           refine ⟨time (.inr (i, y)), time (.inl (S.c i + y')), hsep, hzy, hzy',
-            hdist_bound _ hvar_to_pcy⟩
+            hdist_bound _ hvar_to_inr, hdist_bound _ hvar_to_pcy⟩
 
 
 /-! ### Local minima, the bridge rotation and the local good set -/
@@ -1780,6 +1946,7 @@ private abbrev SpPairData := SpEnv × I × I × I
 private def PairPredRat (f : D 1 ℝ) (z : C(I, ℝ)) (u a b j : I) (δ : ℝ) (n : ℕ) : Prop :=
   NoNegJump f ∧ a ≤ u ∧ u ≤ b ∧ (SamePointRat f a b ∨ SameLoopRat f j a b) ∧
     z a ≤ z u - sp_radius n ∧ z b ≤ z u - sp_radius n ∧
+    LoopDistRatLe f u a ((sp_radius n) ^ (2 * (1 - δ))) ∧
     LoopDistRatLe f u b ((sp_radius n) ^ (2 * (1 - δ)))
 
 private def DyadicGoodRat (f : D 1 ℝ) (z : C(I, ℝ)) (u : I) (δ : ℝ) (n : ℕ) : Prop :=
@@ -1789,17 +1956,19 @@ private lemma sp_dyadicGood_iff_rat {f : D 1 ℝ} (hreg : RegularExcursion f)
     {z : C(I, ℝ)} {u : I} {δ : ℝ} {n : ℕ} :
     DyadicGood f z u δ n ↔ DyadicGoodRat f z u δ n := by
   constructor
-  · rintro ⟨a, b, hsep, hza, hzb, hdist⟩
+  · rintro ⟨a, b, hsep, hza, hzb, hdista, hdistb⟩
     rcases hsep with ⟨hau, hub, hsp⟩
     have hno : NoNegJump f := fun t => hreg.leftLim_le t
-    have hrat := sp_loopDistRatLe_of_le hno hdist
+    have hrat_a := sp_loopDistRatLe_of_le hno hdista
+    have hrat_b := sp_loopDistRatLe_of_le hno hdistb
     rcases hsp with hpoint | hloop
-    · refine ⟨a, b, 0, hno, hau, hub, Or.inl ?_, hza, hzb, hrat⟩
+    · refine ⟨a, b, 0, hno, hau, hub, Or.inl ?_, hza, hzb, hrat_a, hrat_b⟩
       exact sp_samePointRat_of_samePoint hreg hpoint
     · obtain ⟨j, hj⟩ := sp_exists_sameLoopRat_of_sameLoop hloop
-      refine ⟨a, b, j, hno, hau, hub, Or.inr hj, hza, hzb, hrat⟩
-  · rintro ⟨a, b, j, hno, hau, hub, hsp, hza, hzb, hdist⟩
-    refine ⟨a, b, ⟨hau, hub, ?_⟩, hza, hzb, sp_le_of_loopDistRatLe hno hdist⟩
+      refine ⟨a, b, j, hno, hau, hub, Or.inr hj, hza, hzb, hrat_a, hrat_b⟩
+  · rintro ⟨a, b, j, hno, hau, hub, hsp, hza, hzb, hdista, hdistb⟩
+    refine ⟨a, b, ⟨hau, hub, ?_⟩, hza, hzb,
+      sp_le_of_loopDistRatLe hno hdista, sp_le_of_loopDistRatLe hno hdistb⟩
     rcases hsp with hpoint | hloop
     · exact Or.inl (sp_samePoint_of_samePointRat hpoint)
     · exact Or.inr (sp_sameLoop_of_sameLoopRat hloop)
@@ -1835,8 +2004,9 @@ private lemma IsBridgeLaw.ae_ae_localGood_vervaatD (hT : T.Admissible) (hX : IsL
 
 private lemma sp_actual_of_rat {f : D 1 ℝ} {z : C(I, ℝ)} {u : I} {δ : ℝ} {n : ℕ}
     (h : DyadicGoodRat f z u δ n) : DyadicGood f z u δ n := by
-  rcases h with ⟨a, b, j, hno, hau, hub, hsp, hza, hzb, hdist⟩
-  refine ⟨a, b, ⟨hau, hub, ?_⟩, hza, hzb, sp_le_of_loopDistRatLe hno hdist⟩
+  rcases h with ⟨a, b, j, hno, hau, hub, hsp, hza, hzb, hdista, hdistb⟩
+  refine ⟨a, b, ⟨hau, hub, ?_⟩, hza, hzb,
+    sp_le_of_loopDistRatLe hno hdista, sp_le_of_loopDistRatLe hno hdistb⟩
   rcases hsp with hpoint | hloop
   · exact Or.inl (sp_samePoint_of_samePointRat hpoint)
   · exact Or.inr (sp_sameLoop_of_sameLoopRat hloop)
@@ -2191,6 +2361,39 @@ private lemma measurableSet_loopDistRatLe_pair (c : ℝ) :
     measurableSet_le ((measurable_loopDistMeasRat q r).comp hf) measurable_const
   exact h1.inter (h2.inter h3)
 
+private lemma measurableSet_loopDistRatLe_pair_a (c : ℝ) :
+    MeasurableSet {p : SpPairData | LoopDistRatLe p.1.1.1 p.1.2 p.2.1 c} := by
+  classical
+  have hf := sp_measurable_f_pair
+  have huR : Measurable (fun p : SpPairData => (p.1.2 : ℝ)) :=
+    measurable_subtype_coe.comp sp_measurable_u_pair
+  have haR : Measurable (fun p : SpPairData => (p.2.1 : ℝ)) :=
+    measurable_subtype_coe.comp sp_measurable_a_pair
+  have hset : {p : SpPairData | LoopDistRatLe p.1.1.1 p.1.2 p.2.1 c} =
+      ⋂ k : ℕ, ⋃ q : ℚ, ⋃ r : ℚ, {p : SpPairData |
+        |(q : ℝ) - (p.1.2 : ℝ)| < ((k : ℝ) + 1)⁻¹ ∧
+        |(r : ℝ) - (p.2.1 : ℝ)| < ((k : ℝ) + 1)⁻¹ ∧
+        loopDistMeasRat q r p.1.1.1 ≤ c + ((k : ℝ) + 1)⁻¹} := by
+    ext p
+    simp only [LoopDistRatLe, Set.mem_iInter, Set.mem_iUnion, Set.mem_ofPred_eq]
+  rw [hset]
+  apply MeasurableSet.iInter
+  intro k
+  apply MeasurableSet.iUnion
+  intro q
+  apply MeasurableSet.iUnion
+  intro r
+  have h1 : MeasurableSet {p : SpPairData |
+      |(q : ℝ) - (p.1.2 : ℝ)| < ((k : ℝ) + 1)⁻¹} :=
+    measurableSet_lt (sp_measurable_abs_const_sub huR (q : ℝ)) measurable_const
+  have h2 : MeasurableSet {p : SpPairData |
+      |(r : ℝ) - (p.2.1 : ℝ)| < ((k : ℝ) + 1)⁻¹} :=
+    measurableSet_lt (sp_measurable_abs_const_sub haR (r : ℝ)) measurable_const
+  have h3 : MeasurableSet {p : SpPairData |
+      loopDistMeasRat q r p.1.1.1 ≤ c + ((k : ℝ) + 1)⁻¹} :=
+    measurableSet_le ((measurable_loopDistMeasRat q r).comp hf) measurable_const
+  exact h1.inter (h2.inter h3)
+
 private lemma measurableSet_pairPredRat (δ : ℝ) (n : ℕ) :
     MeasurableSet {p : SpPairData |
       PairPredRat p.1.1.1 p.1.1.2 p.1.2 p.2.1 p.2.2.1 p.2.2.2 δ n} := by
@@ -2218,16 +2421,18 @@ private lemma measurableSet_pairPredRat (δ : ℝ) (n : ℕ) :
   have h4 : MeasurableSet {p : SpPairData |
       p.1.1.2 p.2.2.1 ≤ p.1.1.2 p.1.2 - sp_radius n} :=
     measurableSet_le hzb (hzu.sub measurable_const)
-  have h5 := measurableSet_loopDistRatLe_pair ((sp_radius n) ^ (2 * (1 - δ)))
+  have h5a := measurableSet_loopDistRatLe_pair_a ((sp_radius n) ^ (2 * (1 - δ)))
+  have h5b := measurableSet_loopDistRatLe_pair ((sp_radius n) ^ (2 * (1 - δ)))
   rw [show {p : SpPairData |
       PairPredRat p.1.1.1 p.1.1.2 p.1.2 p.2.1 p.2.2.1 p.2.2.2 δ n} =
       {p | NoNegJump p.1.1.1} ∩ {p | p.2.1 ≤ p.1.2} ∩ {p | p.1.2 ≤ p.2.2.1} ∩
       {p | SamePointRat p.1.1.1 p.2.1 p.2.2.1 ∨ SameLoopRat p.1.1.1 p.2.2.2 p.2.1 p.2.2.1} ∩
       {p | p.1.1.2 p.2.1 ≤ p.1.1.2 p.1.2 - sp_radius n} ∩
       {p | p.1.1.2 p.2.2.1 ≤ p.1.1.2 p.1.2 - sp_radius n} ∩
+      {p | LoopDistRatLe p.1.1.1 p.1.2 p.2.1 ((sp_radius n) ^ (2 * (1 - δ)))} ∩
       {p | LoopDistRatLe p.1.1.1 p.1.2 p.2.2.1 ((sp_radius n) ^ (2 * (1 - δ)))} by
     ext p; simp [PairPredRat, and_assoc]]
-  exact (((((hno.inter h1).inter h2).inter hsp).inter h3).inter h4).inter h5
+  exact (((((((hno.inter h1).inter h2).inter hsp).inter h3).inter h4).inter h5a).inter h5b)
 
 private lemma analyticSet_dyadicGoodRat (δ : ℝ) (n : ℕ) :
     AnalyticSet {e : SpEnv | DyadicGoodRat e.1.1 e.1.2 e.2 δ n} := by
@@ -2429,14 +2634,13 @@ private lemma sp_exists_dyadic_index {r : ℝ} {N : ℕ} (hr0 : 0 < r) (hrN : r 
     exact le_of_not_gt hmin
 
 /-- Almost surely, around almost every point `u` of the excursion and for all small `r`, there is a separating
-interval whose ends have labels at most `Z_u - r` and whose right end is at distance at most `r^{2(1-ε)}` from
-`u` in the looptree. -/
-theorem IsBridgeLaw.ae_exists_separatingPair (hT : T.Admissible) (hX : IsLevyProcess T X P)
+interval whose two ends have labels at most `Z_u - r` and are at distance at most `r^{2(1-ε)}` from `u` in the looptree. -/
+theorem IsBridgeLaw.ae_exists_separatingPair_both (hT : T.Admissible) (hX : IsLevyProcess T X P)
     (hint : HasIntegrableCharFun X P) (hQ : IsBridgeLaw X P Q) {L : Measure (D 1 ℝ × C(I, ℝ))}
     (hL : IsLabelledLaw (1 / 3) (Q.map vervaatD) L) :
     ∀ᵐ p ∂L, ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ᵐ u : I, ∀ᶠ r : ℝ in 𝓝[>] 0, ∃ a b : I,
       SeparatingPair p.1 a u b ∧ p.2 a ≤ p.2 u - r ∧ p.2 b ≤ p.2 u - r ∧
-        pathLoopDist 1 p.1 u b ≤ r ^ (2 * (1 - ε)) := by
+        pathLoopDist 1 p.1 u a ≤ r ^ (2 * (1 - ε)) ∧ pathLoopDist 1 p.1 u b ≤ r ^ (2 * (1 - ε)) := by
   classical
   obtain ⟨κ, hκ_markov, hL_eq, hκ_ae⟩ := hL
   have : IsProbabilityMeasure Q := hQ.isProbabilityMeasure
@@ -2654,8 +2858,8 @@ theorem IsBridgeLaw.ae_exists_separatingPair (hT : T.Admissible) (hX : IsLevyPro
     sp_exists_dyadic_index (N := N) hr.1 (le_of_lt hr.2)
   have hBn : DyadicGoodRat p.1 p.2 u δ n :=
     hN1 n (le_trans (le_max_left _ _) hnN)
-  obtain ⟨a, b, hsep, hza, hzb, hdist⟩ := sp_actual_of_rat hBn
-  have hdist' : pathLoopDist 1 p.1 u b ≤ r ^ (2 * (1 - ε)) := by
+  obtain ⟨a, b, hsep, hza, hzb, hdista, hdistb⟩ := sp_actual_of_rat hBn
+  have hscale : (sp_radius n) ^ (2 * (1 - δ)) ≤ r ^ (2 * (1 - ε)) := by
     have hfac := hN2 n (le_trans (le_max_right _ _) hnN)
     have hstep : sp_radius (n + 1) = sp_radius n / 2 := by
       dsimp [sp_radius]
@@ -2665,10 +2869,26 @@ theorem IsBridgeLaw.ae_exists_separatingPair (hT : T.Admissible) (hX : IsLevyPro
     have hpow : (sp_radius (n + 1)) ^ (2 * (1 - ε)) ≤ r ^ (2 * (1 - ε)) :=
       Real.rpow_le_rpow (sp_radius_pos (n + 1)).le (le_of_lt hrn1) hexp
     rw [hstep] at hpow
-    exact hdist.trans (hfac.trans hpow)
-  refine ⟨a, b, hsep, ?_, ?_, hdist'⟩
+    exact hfac.trans hpow
+  refine ⟨a, b, hsep, ?_, ?_, hdista.trans hscale, hdistb.trans hscale⟩
   · linarith
   · linarith
 
+
+/-- Almost surely, around almost every point `u` of the excursion and for all small `r`, there is a separating
+interval whose ends have labels at most `Z_u - r` and whose right end is at distance at most `r^{2(1-ε)}` from
+`u` in the looptree. -/
+theorem IsBridgeLaw.ae_exists_separatingPair (hT : T.Admissible) (hX : IsLevyProcess T X P)
+    (hint : HasIntegrableCharFun X P) (hQ : IsBridgeLaw X P Q) {L : Measure (D 1 ℝ × C(I, ℝ))}
+    (hL : IsLabelledLaw (1 / 3) (Q.map vervaatD) L) :
+    ∀ᵐ p ∂L, ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ᵐ u : I, ∀ᶠ r : ℝ in 𝓝[>] 0, ∃ a b : I,
+      SeparatingPair p.1 a u b ∧ p.2 a ≤ p.2 u - r ∧ p.2 b ≤ p.2 u - r ∧
+        pathLoopDist 1 p.1 u b ≤ r ^ (2 * (1 - ε)) := by
+  filter_upwards [IsBridgeLaw.ae_exists_separatingPair_both hT hX hint hQ hL] with p hp
+  intro ε hε0 hε1
+  filter_upwards [hp ε hε0 hε1] with u hu
+  filter_upwards [hu] with r hr
+  obtain ⟨a, b, hsep, hza, hzb, _, hdb⟩ := hr
+  exact ⟨a, b, hsep, hza, hzb, hdb⟩
 
 end LevyMaps

@@ -5,8 +5,8 @@ project:
   description: >-
     Lean 4 formalization of Theorem 1.2 of "Random Lévy looptrees and Lévy maps"
     by Igor Kortchemski and Cyril Marzouk (Ann. Appl. Probab. 35 (2025), no. 6),
-    on the dimensions of Lévy maps. The repository proves Theorems 1.1, 1.2 and
-    6.2 of the paper, one entry each. Setting: X is a Lévy process without
+    on the dimensions of Lévy maps. The repository proves the 25 numbered results
+    of the paper; Theorems 1.1, 1.2 and 6.2 have one entry each. Setting: X is a Lévy process without
     negative jumps, with E[exp(-l X_1)] = exp(psi(l)) for l >= 0 and psi(l) = -d
     l + beta l^2 + integral of (exp(-l r) - 1 + l r) pi(dr). Standing
     assumptions, those of the paper: beta >= 0, pi is carried by (0, infinity),
@@ -58,8 +58,9 @@ related_formalizations:
 status:
   scope: >-
     The repository proves Theorems 1.1, 1.2 and 6.2 of the paper; its other 22
-    numbered results are not formalized here. No result cited by the paper is
-    assumed. This entry compares Theorem 1.2, restated in
+    numbered results are proved in the library only, some in a corrected or
+    adapted form given in FORMALIZATION_REPORT.md. This entry assumes no result
+    cited by the paper. This entry compares Theorem 1.2, restated in
     LevyMapsChallenge/Theorem12.lean with all its definitions and Mathlib
     imports only.
   # The sorry of the Challenge is deliberate and is not counted here.

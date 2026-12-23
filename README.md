@@ -3,18 +3,20 @@
 [![CI](https://github.com/igor-kortchemski/levy-looptrees-maps/actions/workflows/lean_action_ci.yml/badge.svg?branch=main)](https://github.com/igor-kortchemski/levy-looptrees-maps/actions/workflows/lean_action_ci.yml?query=branch%3Amain)
 
 The CI badge shows the build of the current `main`: the library, the three Challenges and their
-Solutions, and the axioms of the theorems. The other checks are in the
+Solutions, and the axioms of all the statements. The other checks are in the
 [report](FORMALIZATION_REPORT.md#verification).
 
-This is a Lean 4 and Mathlib formalization of the main theorems of *Random Lévy looptrees and Lévy
+This is a Lean 4 and Mathlib formalization of *Random Lévy looptrees and Lévy
 maps* by Igor Kortchemski and Cyril Marzouk, *The Annals of Applied Probability* 35 (2025), no. 6,
 3973–4029, [doi:10.1214/25-AAP2212](https://doi.org/10.1214/25-AAP2212)
-([arXiv:2402.04098v3](https://arxiv.org/abs/2402.04098v3)). **Theorems 1.1, 1.2 and 6.2 are proved,
-without assuming any result cited by the paper. The proofs use only the axioms `propext`,
-`Classical.choice` and `Quot.sound`, with no `sorry` outside the Challenges.** The other 22 numbered
-results of the paper are not formalized here.
+([arXiv:2402.04098v3](https://arxiv.org/abs/2402.04098v3)). **The 25 numbered theorems, propositions, lemmas and
+corollaries of the paper are formalized and proved, some of them in a corrected or adapted form given
+below. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry`
+outside the Challenges.** No result cited by the paper is assumed, except in one place: the uniqueness
+of the limit in the Brownian and stable cases of Theorems 2.3 and 6.3 has an explicit hypothesis. The
+remarks are not formalized.
 
-Links: [statements](LevyMapsChallenge) · [correspondence record](FORMALIZATION_REPORT.md) ·
+Links: [statements](LevyMaps/Statements) · [correspondence record](FORMALIZATION_REPORT.md) ·
 [verification](#verify).
 
 ## Main results
@@ -32,31 +34,57 @@ The normalized excursion $X^{\mathrm{ex}}$ of $X$ codes a looptree $\mathrm{Loop
 in which each jump of the excursion gives a cycle. Lévy maps are the scaling limits, along
 subsequences, of random bipartite plane maps coded by paths that converge to $X^{\mathrm{ex}}$.
 
-| Paper | Compared statement | Statement |
+The first three theorems are also stated with Mathlib only, in the *compared statements*.
+
+| Paper | Lean | Statement |
 | --- | --- | --- |
 | Theorem 1.1 | [`LevyMaps.Challenge.looptree_dimensions`](LevyMapsChallenge/Theorem11.lean) | $1\le\boldsymbol\gamma\le\boldsymbol\eta\le2$, and almost surely $\mathrm{Loop}(X^{\mathrm{ex}})$ has Hausdorff and lower Minkowski dimension $\boldsymbol\gamma$, and packing and upper Minkowski dimension $\boldsymbol\eta$ |
 | Theorem 1.2 | [`LevyMaps.Challenge12.levyMap_dimensions`](LevyMapsChallenge/Theorem12.lean) | the rescaled maps have subsequential limits in law for the Gromov–Hausdorff–Prokhorov topology, and almost surely every such limit has Hausdorff and lower Minkowski dimension $2\boldsymbol\gamma$, and packing and upper Minkowski dimension $2\boldsymbol\eta$ |
 | Theorem 6.2 | [`LevyMaps.Challenge62.labelledLooptrees_converge`](LevyMapsChallenge/Theorem62.lean) | if the transition densities of Lévy processes $X^k$ converge uniformly to those of $X$ at every time $t>0$, then the paths, their looptrees $\mathrm{Loop}^{1/2}$ and their Gaussian labels $Z^{1/3}$ converge jointly in law, for the processes on $[0,1]$, their bridges and their excursions |
+| Theorem 2.1 | [`labelledBridge_converges`, `labelledBridge_looptree_converges`](LevyMaps/Statements/Theorem21.lean) | exchangeable bridges with steps at least $-1$ whose rescalings converge to the bridge of $X$ have excursions and uniform good labels that converge jointly to $X^{\mathrm{ex}}$ and $Z^{1/3}$; if moreover the number of odd steps, divided by $r_n^2$, converges in probability to $2a\beta$, the looptrees converge jointly to $\mathrm{Loop}^{(a+1)/2}(X^{\mathrm{ex}})$ |
+| Theorem 2.3 | [`jointMapLimit_theorem23`](LevyMaps/Statements/Theorem23.lean) and four others | the path, the labels and the distances of the maps have joint subsequential limits, with the bounds and the two-point law of the paper; in the Brownian and stable cases the limit is unique and given by the chain distance $D^*$, under a hypothesis |
+| Corollary 3.1 | [`corollary31`](LevyMaps/Statements/Corollary31.lean) | for biconditioned Boltzmann maps whose step distribution is centred with $\nu(k)\sim c\,k^{-1-\alpha}$, $1<\alpha<2$, the looptrees converge and have dimension $\alpha$, and the subsequential limits of the maps have dimension $2\alpha$ |
+| Theorem 6.3 | [`jointMapLimits_converge`](LevyMaps/Statements/Theorem63.lean) | in the setting of Theorem 6.2, the limits of the maps are tight and their limits are limits of maps for $X$, jointly with the looptrees |
 
-In Theorem 1.2, the law of the maps depends only on the face degrees, and their coding bridges,
+The [report](FORMALIZATION_REPORT.md#result-correspondence) lists the 18 other results, with their Lean
+names. In Theorem 1.2, the law of the maps depends only on the face degrees, and their coding bridges,
 divided by $r_k\to\infty$, converge in law to the bridge of $X$; the distances are multiplied by
 $(2r_k)^{-1/2}$.
 
-Two points of Theorem 6.2 differ from the printed text: the densities converge for $t>0$, since there
-is none at $t=0$, and the looptree distance of a path that goes below its starting point is a sum over
-all jumps, which agrees with formula (2.6) of the paper for excursions. The
-[report](FORMALIZATION_REPORT.md#form-of-the-statements) gives these and the other conventions.
+The main points where the Lean statements are not those of the printed text are:
+
+- **Uniqueness (Theorems 2.3 and 6.3).** The proof uses a two-point identity which the paper takes
+  from cited works. Here this identity is a named hypothesis, `BrownianTwoPointIdentity` or
+  `StableTwoPointIdentity`: for two independent uniform points $U$ and $V$, the explicit distance
+  $D^*(U,V)$ of the limit has the law of $Z_U-\min Z$.
+- **Two uniform points (Theorems 2.3(4) and 6.3).** The identity between $D(U,V)$ and $Z_U-\min Z$ is
+  proved in law for two independent uniform points, and not as an identity between processes.
+- **Map distances.** They are indexed by the positions of the coding tree, and not by the list of vertices
+  with the distinguished vertex first, as in the paper.
+- **Lemmas 4.5 and 4.6** are proved for the processes built from a Poisson measure, without the
+  identification of these processes with the spine of the looptree.
+- **Proposition 4.10** is proved around almost every time of the excursion, instead of the root of the
+  infinite looptree. This is the form that Theorem 1.2 uses.
+- **Corrected statements.** Several statements have an added condition or a corrected constant or formula.
+
+In Theorem 6.2, the densities converge for $t>0$, since there is none at $t=0$, and the looptree
+distance of a path that goes below its starting point is a sum over all jumps, which agrees with
+formula (2.6) of the paper for excursions. The
+[report](FORMALIZATION_REPORT.md#form-of-the-statements) gives these points in full, with the other
+conventions.
 
 ## Where to start
 
 - [LevyMapsChallenge/](LevyMapsChallenge): the three statements with all their definitions, importing
   only Mathlib. Their `sorry`s are deliberate, since these files only state.
   [LevyMapsSolution/](LevyMapsSolution) contains the same statements, proved.
+- [Statements/](LevyMaps/Statements): all the results, in the library's own language, on Skorokhod spaces;
+  each docstring gives the number in the paper and the differences with the printed text.
 - [Statements/Theorem11.lean](LevyMaps/Statements/Theorem11.lean),
   [Theorem12.lean](LevyMaps/Statements/Theorem12.lean) and
-  [Theorem62.lean](LevyMaps/Statements/Theorem62.lean): the theorems in the library's own language, on
-  Skorokhod spaces, with companion statements showing that the hypotheses on the Lévy process hold in
-  examples (such as stable processes) and that bridges, looptrees and labels exist.
+  [Theorem62.lean](LevyMaps/Statements/Theorem62.lean): the main theorems, with companion statements
+  showing that the hypotheses on the Lévy process hold in examples (such as stable processes) and that
+  bridges, looptrees and labels exist.
 - [Proofs/](LevyMaps/Proofs): the proofs, by subject: Lévy processes and their bridges, looptrees,
   labels, dimensions, and the assembly of each theorem.
 
@@ -93,10 +121,10 @@ the [report](FORMALIZATION_REPORT.md#verification).
 The formalization was produced in December 2026, on foundations written in November 2026, with AI
 coding agents under the direction of Igor Kortchemski, a coauthor of the paper. Claude Opus and
 Sonnet, in Claude Code, coordinated, planned and audited, and wrote definitions, statements and
-proofs. DeepSeek and Kimi (Moonshot AI) models wrote most proofs, through Open Math OS. GPT-6.3 Astra
-and Gemini Carbon High reviewed the proof routes, and Astra and GPT-6.2 Sol reviewed statements. Igor
-Kortchemski approved the formal statements before proof work on them. The kernel checked every proof.
-No human line-by-line review of the proofs is claimed.
+proofs. DeepSeek and Kimi (Moonshot AI) models wrote most proofs, through Open Math OS. GPT-6.2 Sol
+drafted some statements. GPT-6.3 Astra and Gemini Carbon High reviewed proof routes and statements,
+and GPT-6.2 Sol reviewed statements. Igor Kortchemski approved the formal statements before proof work
+on them. The kernel checked every proof. No human line-by-line review of the proofs is claimed.
 
 ## License and citation
 

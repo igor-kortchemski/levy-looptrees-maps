@@ -18,11 +18,13 @@ keywords:
   - random planar maps
   - fractal dimensions
 abstract: >-
-  Lean 4 formalization of the three main theorems of "Random Lévy looptrees and
-  Lévy maps" by Igor Kortchemski and Cyril Marzouk (Ann. Appl. Probab. 35 (2025),
-  no. 6): the Hausdorff, packing and Minkowski dimensions of Lévy looptrees
+  Lean 4 formalization of the 25 numbered theorems, propositions, lemmas and
+  corollaries of "Random Lévy looptrees and Lévy maps" by Igor Kortchemski and
+  Cyril Marzouk (Ann. Appl. Probab. 35 (2025), no. 6), among them the Hausdorff, packing and Minkowski dimensions of Lévy looptrees
   (Theorem 1.1) and of Lévy maps (Theorem 1.2), and the convergence of Lévy
   looptrees with their Gaussian labels when the Lévy process varies (Theorem 6.2).
+  The uniqueness of the limits of the maps in the Brownian and stable cases has an
+  explicit hypothesis, and some statements have a corrected or adapted form.
   The proofs use only the axioms propext, Classical.choice and Quot.sound.
   Produced with AI assistance; the Lean kernel checks the proofs.
 references:

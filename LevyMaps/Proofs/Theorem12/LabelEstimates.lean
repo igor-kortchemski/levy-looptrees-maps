@@ -2363,7 +2363,6 @@ private lemma integral_labelLaw_mul_eq (k : ℕ → ℕ) (s t : ℕ) :
     have hsub' : 2 * wordLabelVar k 0 s + 2 * wordLabelVar k 0 t -
         2 * ∫ z, (z s : ℝ) * (z t : ℝ) ∂labelLaw k = 2 * wordLabelVar k t s := by
       linarith [hsub]
-    -- need wordLabelVar k t s = wordLabelVar k s t? Actually wordLabelCov uses wordLabelVar(min,max)=wordLabelVar(k) t s here.
     -- The definition of wordLabelCov uses min/max, so we can rewrite the goal directly.
     unfold wordLabelCov
     simp only [min_eq_right hts, max_eq_left hts]

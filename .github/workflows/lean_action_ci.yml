@@ -34,34 +34,10 @@ jobs:
         run: lake build LevyMapsSolution.Theorem11 LevyMapsSolution.Theorem12 LevyMapsSolution.Theorem62
       - name: Elaborate the Challenges (their sorries are deliberate holes)
         run: lake build LevyMapsChallenge.Theorem11 LevyMapsChallenge.Theorem12 LevyMapsChallenge.Theorem62
-      - name: Check the axioms of the compared theorems and of the library's theorems
+      - name: Check the axioms of the compared theorems and of all the theorems of LevyMaps/Statements
         run: |
           set -euo pipefail
-          cat > "$RUNNER_TEMP/Axioms.lean" <<'LEAN'
-          import LevyMapsSolution.Theorem11
-          import LevyMapsSolution.Theorem12
-          import LevyMapsSolution.Theorem62
-          #print axioms LevyMaps.Challenge.looptree_dimensions
-          #print axioms LevyMaps.Challenge12.levyMap_dimensions
-          #print axioms LevyMaps.Challenge62.labelledLooptrees_converge
-          #print axioms LevyMaps.looptree_dimensions
-          #print axioms LevyMaps.levyMap_dimensions
-          #print axioms LevyMaps.labelledLooptrees_converge
-          LEAN
-          lake env lean "$RUNNER_TEMP/Axioms.lean" 2>&1 | tee "$RUNNER_TEMP/axioms.log"
-          python3 -I - "$RUNNER_TEMP/axioms.log" 6 <<'PY'
-          import re
-          import sys
-
-          text = open(sys.argv[1], encoding="utf-8").read()
-          expected = int(sys.argv[2])
-          allowed = {"propext", "Classical.choice", "Quot.sound"}
-          found = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text)
-          found += [(n, "") for n in re.findall(r"'([^']+)' does not depend on any axioms", text)]
-          bad = [n for n, axs in found if not {a.strip() for a in axs.split(",") if a.strip()} <= allowed]
-          if bad or len(found) != expected:
-              sys.exit(f"axiom check failed: {len(found)} of {expected} declarations reported; outside {sorted(allowed)}: {bad}")
-          print(f"{expected} declarations use only {sorted(allowed)}")
-          PY
+          lake env lean scripts/Axioms.lean 2>&1 | tee "$RUNNER_TEMP/axioms.log"
+          grep -q 'theorems checked, standard axioms only' "$RUNNER_TEMP/axioms.log"
 
 # This workflow builds and checks axioms; it is not a Comparator run or a Palomar preflight.

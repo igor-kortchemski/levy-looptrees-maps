@@ -180,7 +180,7 @@ private lemma mapLimit_measure_open_eq_zero_of_tendsto_prob {S : Type*}
   simpa using hle (ε : ℝ) (by exact_mod_cast hε)
 
 /-- Almost surely the limiting law of a labelled excursion is a regular excursion. -/
-private lemma mapLimit_ae_regularExcursion_L (hT : T.Admissible) (hX : IsLevyProcess T X P)
+theorem mapLimit_ae_regularExcursion_L (hT : T.Admissible) (hX : IsLevyProcess T X P)
     (hint : HasIntegrableCharFun X P) (hQ : IsBridgeLaw X P Q)
     {L : Measure (D 1 ℝ × C(I, ℝ))} [IsProbabilityMeasure L]
     (hL : IsLabelledLaw (1 / 3) ((Q : Measure (D 1 ℝ)).map vervaatD) L) :

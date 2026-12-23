@@ -3,6 +3,8 @@ module
 public import LevyMaps.Statements.Theorem11
 -- For the same instance of `SupSet` on the unit interval as in `LevyMapsChallenge`.
 public import Mathlib.Order.CompletePartialOrder
+-- For the same instance on the complex numbers as in `LevyMapsChallenge`.
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Random Lévy looptrees and Lévy maps: Theorem 1.1

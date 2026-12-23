@@ -76,8 +76,7 @@ automation:
         and audited, and wrote definitions, statements and proofs; DeepSeek and Kimi
         (Moonshot AI) models wrote most proofs through Open Math OS; GPT-6.3 Astra
         and Gemini Carbon High reviewed proof routes, and Astra and GPT-6.2 Sol
-        reviewed statements. Lean's Comparator, leanchecker and NanoDa check the
-        Challenge against the Solution.
+        reviewed statements.
   notes: >-
     The code and documentation were produced with AI assistance under the
     direction of Igor Kortchemski, a coauthor of the paper, who approved the
@@ -85,12 +84,15 @@ automation:
     review, and no human line-by-line review of the proofs is claimed.
 fidelity:
   divergences: >-
-    The proof is not the one of the paper: the volume and Hölder estimates are
-    obtained by other routes, which do not use Lemmas 4.3 to 4.7. The excursion
+    The proof is not the one of the paper: the volume estimate is proved without
+    Lemmas 4.3 to 4.7, and the upper bounds come from counting pieces of small
+    oscillation of the path instead of the Hölder estimates of Section 5. The excursion
     is the Vervaat transform of a bridge, as in the paper; the bridge is defined
     by its density with respect to the process on [0,a] for a < 1. The covering
-    number is defined with closed balls centred in the set, and a union of balls
-    where the paper prints an intersection. The bounds on gamma and eta, stated
+    number is defined with closed balls centred in the set, and a union of
+    balls, as in the published version (arXiv v3 prints an intersection). The packing dimension is defined as the
+    infimum over countable covers of the supremum of upper Minkowski dimensions;
+    its equivalence with the definition by packing measures is not formalized. The bounds on gamma and eta, stated
     in the theorem, are proved.
 review:
   status: self-assessed
@@ -108,4 +110,5 @@ alignment:
       status: proved
       note: 'Dimensions of Lévy looptrees; compared'
 acknowledgements: >-
-  Lean, Mathlib and random-trees-lean.
+  Lean, Mathlib and random-trees-lean, which includes parts of the projects
+  BrownianMotion and KolmogorovExtension4.

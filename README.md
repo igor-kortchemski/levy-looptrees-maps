@@ -13,6 +13,7 @@ maps* by Igor Kortchemski and Cyril Marzouk, *The Annals of Applied Probability*
 without assuming any result cited by the paper. The proofs use only the axioms `propext`,
 `Classical.choice` and `Quot.sound`, with no `sorry` outside the Challenges.** The other 22 numbered
 results of the paper are not formalized here.
+
 Links: [statements](LevyMapsChallenge) · [correspondence record](FORMALIZATION_REPORT.md) ·
 [verification](#verify).
 
@@ -54,8 +55,8 @@ all jumps, which agrees with formula (2.6) of the paper for excursions. The
 - [Statements/Theorem11.lean](LevyMaps/Statements/Theorem11.lean),
   [Theorem12.lean](LevyMaps/Statements/Theorem12.lean) and
   [Theorem62.lean](LevyMaps/Statements/Theorem62.lean): the theorems in the library's own language, on
-  Skorokhod spaces, with companion statements showing that the hypotheses hold in examples (such as
-  stable processes) and that the objects exist.
+  Skorokhod spaces, with companion statements showing that the hypotheses on the Lévy process hold in
+  examples (such as stable processes) and that bridges, looptrees and labels exist.
 - [Proofs/](LevyMaps/Proofs): the proofs, by subject: Lévy processes and their bridges, looptrees,
   labels, dimensions, and the assembly of each theorem.
 
@@ -82,7 +83,8 @@ the clone, and likewise for `1.2` and `6.2`. Each output folder must lie outside
 or empty. The script checks that the compared theorem and every constant it reaches agree in the two
 files, that the proof uses only the permitted axioms, and that the Solution replays in two kernel
 checkers shipped with Lean, `leanchecker` and NanoDa. It runs without the sandbox of `lake comparator`
-and is not an official Palomar report. The [CI workflow](.github/workflows/lean_action_ci.yml) runs
+and is not an official report of [Palomar](https://github.com/PalomarRegistry), a registry of
+Lean formalizations. The [CI workflow](.github/workflows/lean_action_ci.yml) runs
 the builds above and checks the axioms; it does not run the comparison. The checks completed are in
 the [report](FORMALIZATION_REPORT.md#verification).
 

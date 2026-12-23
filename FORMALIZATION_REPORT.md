@@ -16,9 +16,10 @@ and Cyril Marzouk. Notation is that of the paper.
 ## Result correspondence
 
 Each theorem appears twice: in the library, on its Skorokhod and Gromov–Hausdorff–Prokhorov spaces, and
-with Mathlib only, in a Challenge that repeats all its definitions. The Solution of the same name
-deduces the second form from the first. One Palomar entry is prepared for each theorem, in
-`entries/1.1`, `entries/1.2` and `entries/6.2`.
+with Mathlib only, in a Challenge that repeats all its definitions: this second form is the *compared
+statement*, which can be read without the library. The Solution of the same name deduces it from the
+first. The folders `entries/1.1`, `entries/1.2` and `entries/6.2` hold the metadata of one entry for each
+theorem in [Palomar](https://github.com/PalomarRegistry), a registry of Lean formalizations.
 
 | Paper | Library | Compared statement | Entry |
 | --- | --- | --- | --- |
@@ -44,33 +45,43 @@ starting point, the distance of Theorem 6.2 is that of formula (2.6).
    $[0,a]$, for each $a<1$, has density $p_{1-a}(x-X_a)/p_1(x)$ with respect to that of $X$. It is given
    on any probability space. The excursion is the Vervaat transform of the bridge from $0$ to $0$.
 2. **Dimensions.** The Minkowski dimensions use the least number of closed balls of radius $\varepsilon$,
-   centred in the set, whose union covers it (the paper prints an intersection of balls). The packing
-   dimension is the infimum over countable covers of the supremum of the upper Minkowski dimensions.
+   centred in the set, whose union covers it, as in the published version (arXiv v3 prints an
+   intersection of balls). The packing dimension is defined as the infimum over countable covers of the
+   supremum of the upper Minkowski dimensions; its equivalence with the definition by packing measures
+   is not formalized. Theorem 1.1 is stated for $\mathrm{Loop}=\mathrm{Loop}^1$, as in the paper, whose
+   remark that it extends to $\mathrm{Loop}^a$ is not formalized.
 3. **Maps (Theorem 1.2).** A rooted pointed bipartite plane map with $n$ edges is a pair of permutations
    of $2n$ numbered oriented edges, with a root and a vertex, whose graph is connected and which satisfies
    Euler's formula for the sphere; the hypothesis on the law, (2.10), is on maps up to renumbering. The
    number of edges is strictly increasing along the sequence. The hypothesis of convergence is on the
    coding bridge, whose increments are those of the coding path in uniform random order, read at the
-   times $\lfloor nt\rfloor$ as in the paper. The vertices, the distinguished one included, carry the
-   uniform probability measure.
+   times $\lfloor nt\rfloor$ as in the paper. This path is built from the face degrees and an
+   independent uniform permutation: under (2.10) it has the law of the bridge that the paper obtains from
+   the bijection between maps and labelled trees, but the statement does not contain this fact. The
+   vertices, the distinguished one included, carry the uniform probability measure. That maps satisfying
+   the hypotheses exist for each $X$ is not formalized.
 4. **Subsequential limits (Theorem 1.2).** The statement contains their existence: from every
    subsequence one can extract a further one along which the rescaled maps converge in law. The
    dimensions are those of every limit, along every subsequence and on every probability space.
 5. **Convergence in law (Theorems 1.2 and 6.2).** The Mathlib-only statements test it on the bounded
    functions that preserve convergent sequences. For a metric topology these are the bounded continuous
-   functions, and the notion is proved equivalent to Mathlib's convergence in distribution
-   (`LevyMaps.Palomar.convergesInLaw_iff`).
-6. **Densities (Theorem 6.2).** Uniform convergence is assumed for every $t>0$; the paper writes
-   $t\ge0$, but there is no density at $t=0$. The processes are indexed by integers $k\to\infty$.
+   functions. The Solutions prove, for each of the convergences used, that the notion is equivalent to
+   Mathlib's convergence in distribution, from the general lemma `LevyMaps.Palomar.convergesInLaw_iff`.
+6. **Densities (Theorem 6.2).** Uniform convergence is assumed for every $t>0$; the paper writes $t\ge0$,
+   but there is no density at $t=0$. The processes are indexed by integers $k\to\infty$. The bridges go from
+   $0$ to any $x$, where the paper takes $x=0$. The library theorem allows any countably generated filter,
+   hence a real parameter.
 7. **Looptree distance (Theorem 6.2).** For the process on $[0,1]$ and its bridges, the distance is the
    sum over all jump times of the distances between the positions of the two points on the cycle, plus
    the continuous part. Formula (2.6) gives this for excursions, but when two times have no common
-   ancestor it omits cycles, and it does not satisfy the triangle inequality on paths that go below
-   their starting point. Theorems 1.1 and 1.2 only involve excursions.
+   ancestor it omits cycles, and it need not satisfy the triangle inequality on paths that go below
+   their starting point. Theorems 1.1 and 1.2 only involve excursions. The sums over the jumps are
+   Lean's `tsum`, which is zero by convention for a divergent series; these series converge, by comparison
+   with that of `NoNegJump.summable_residual`.
 8. **Labels (Theorem 6.2).** Given the path, the labels are a continuous centred Gaussian process with the
-   covariance of Section 2.2 of the paper, described by its conditional characteristic functions. They are defined on a copy of the
-   path, since the space on which the path is given need not carry them. The statement includes the
-   existence of looptrees and labels, and holds for all of them.
+   covariance of Section 2.2 of the paper, described by its conditional characteristic functions. They are
+   defined on a copy of the path, since the space on which the path is given need not carry them. The
+   statement includes the existence of looptrees and labels, and holds for all of them.
 
 ## Proofs and their relation to the paper
 

@@ -82,8 +82,7 @@ automation:
         and audited, and wrote definitions, statements and proofs; DeepSeek and Kimi
         (Moonshot AI) models wrote most proofs through Open Math OS; GPT-6.3 Astra
         and Gemini Carbon High reviewed proof routes, and Astra and GPT-6.2 Sol
-        reviewed statements. Lean's Comparator, leanchecker and NanoDa check the
-        Challenge against the Solution.
+        reviewed statements.
   notes: >-
     The code and documentation were produced with AI assistance under the
     direction of Igor Kortchemski, a coauthor of the paper, who approved the
@@ -100,6 +99,11 @@ fidelity:
     numbered oriented edges, and laws of maps are taken up to renumbering.
     Convergence in law is tested on bounded functions that preserve convergent
     sequences, which for a metric topology are the bounded continuous functions.
+    That maps satisfying the hypotheses exist for each process is not formalized.
+    The covering number uses closed balls centred in the set, and a union of
+    balls (arXiv v3 prints an intersection). The packing dimension is defined as the
+    infimum over countable covers of the supremum of upper Minkowski dimensions;
+    its equivalence with the definition by packing measures is not formalized.
 review:
   status: self-assessed
   notes: >-
@@ -116,4 +120,5 @@ alignment:
       status: proved
       note: 'Dimensions of Lévy maps; compared'
 acknowledgements: >-
-  Lean, Mathlib and random-trees-lean.
+  Lean, Mathlib and random-trees-lean, which includes parts of the projects
+  BrownianMotion and KolmogorovExtension4.

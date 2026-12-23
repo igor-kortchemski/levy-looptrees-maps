@@ -82,8 +82,7 @@ automation:
         and audited, and wrote definitions, statements and proofs; DeepSeek and Kimi
         (Moonshot AI) models wrote most proofs through Open Math OS; GPT-6.3 Astra
         and Gemini Carbon High reviewed proof routes, and Astra and GPT-6.2 Sol
-        reviewed statements. Lean's Comparator, leanchecker and NanoDa check the
-        Challenge against the Solution.
+        reviewed statements.
   notes: >-
     The code and documentation were produced with AI assistance under the
     direction of Igor Kortchemski, a coauthor of the paper, who approved the
@@ -94,10 +93,11 @@ fidelity:
     The hypothesis is for t > 0, since there is no density at t = 0, where the
     paper prints t >= 0. The looptree distance is the sum over all jumps of the
     distances on the corresponding cycles: formula (2.6) of the paper gives this
-    distance for excursions, but is not a distance for paths that go below their
-    starting point, such as the process or its bridges (the repository proves
+    distance for excursions, but need not be a distance for paths that go below
+    their starting point, such as the process or its bridges (the repository proves
     that the two agree for excursions). The parameter is an integer k ->
-    infinity, where the paper has a real one. The labels are defined on a copy
+    infinity, where the paper has a real one. The bridges go from 0 to any x,
+    where the paper takes x = 0. The labels are defined on a copy
     of the path, since the original probability space need not carry them; their
     conditional law given the path is described by its characteristic functions.
 review:
@@ -116,4 +116,5 @@ alignment:
       status: proved
       note: 'Convergence of Lévy looptrees with their labels; compared'
 acknowledgements: >-
-  Lean, Mathlib and random-trees-lean.
+  Lean, Mathlib and random-trees-lean, which includes parts of the projects
+  BrownianMotion and KolmogorovExtension4.

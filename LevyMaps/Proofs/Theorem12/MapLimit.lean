@@ -659,7 +659,7 @@ theorem exists_subseq_tendsto_codeSpace (hT : T.Admissible) (hX : IsLevyProcess 
          gridPath (M j) fun i => (w.2 i : ℝ) / √(2 * r' j)))
       atTop (fun p : D 1 ℝ × C(I, ℝ) => p)
       (fun j => labelledWordLaw (ν j) minIndex) L := by
-    apply tendstoInDistribution_labels (N := M) (r := r') (ν := ν)
+    apply tendstoInDistribution_wordLabels (N := M) (r := r') (ν := ν)
       (Q := (Q : Measure (D 1 ℝ)).map vervaatD) hMtop hrtop'
       (by simpa only [M] using hsum) h_bdd (fun j => @minIndex (M j))
     · rw [ae_map_iff measurable_vervaatD.aemeasurable measurableSet_noNegJump]

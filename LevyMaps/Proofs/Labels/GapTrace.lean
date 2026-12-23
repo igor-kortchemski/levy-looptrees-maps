@@ -1618,7 +1618,7 @@ private lemma scale_geo {ι : Type*} {F : Set ℝ≥0} {g d : ι → ℝ≥0}
       rw [dite_eq_left hE]
     exact ⟨hMle, hMge, hAs_le_H, hsep, htrz, hgapEx⟩
 
-/-- Lemma 4.11. Let `F` contain `0`, let the intervals `(g i, d i)`, with end points in `F`, cover its
+/-- A variant of Lemma 4.11 of the paper. Let `F` contain `0`, let the intervals `(g i, d i)`, with end points in `F`, cover its
 complement, and let `l i j ≥ d i - g i`. Take a Brownian motion `B none` and, on each gap, two bridges of
 lengths `l i j` between its values at `g i` and `d i`, with independent drivers. Almost surely, for every
 small `r > 0`, with `H = r ^ (2 (1 - ε))`, either the Brownian motion is at most `-r` at a point of

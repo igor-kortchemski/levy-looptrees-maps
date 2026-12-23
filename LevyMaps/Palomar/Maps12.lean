@@ -167,18 +167,18 @@ private theorem vertexGraph_adj_iff_mapSimpleGraph {n : ℕ}
     rw [vertexGraph, SimpleGraph.fromRel_adj] at h
     obtain ⟨-, hrel | hrel⟩ := h
     · obtain ⟨d, hdu, hdv⟩ := hrel
-      refine ⟨d, ?_, ?_⟩
+      refine (BGW.RandomMaps.mapSimpleGraph_adj _ _ _).mpr ⟨d, ?_, ?_⟩
       · simpa only [BGW.RandomMaps.orbit, cycleOf] using hdu
       · simpa only [BGW.RandomMaps.orbit, cycleOf] using hdv
     · obtain ⟨d, hdv, hdeu⟩ := hrel
-      refine ⟨R.rotation.edge d, ?_, ?_⟩
+      refine (BGW.RandomMaps.mapSimpleGraph_adj _ _ _).mpr ⟨R.rotation.edge d, ?_, ?_⟩
       · simpa only [BGW.RandomMaps.orbit, cycleOf] using hdeu
       · have hvd : cycleOf R.rotation.vertex (R.rotation.edge (R.rotation.edge d)) = v := by
           rw [R.rotation.edge_involutive d]
           exact hdv
         simpa only [BGW.RandomMaps.orbit, cycleOf] using hvd
   · intro h
-    obtain ⟨d, hdu, hdv⟩ := h
+    obtain ⟨d, hdu, hdv⟩ := (BGW.RandomMaps.mapSimpleGraph_adj _ _ _).mp h
     refine (SimpleGraph.fromRel_adj _ u v).mpr ⟨?_, Or.inl ⟨d, ?_, ?_⟩⟩
     · intro huv
       have hdu' : cycleOf R.rotation.vertex d = u := by
@@ -255,12 +255,45 @@ private theorem mapClass_eq_iff {n : ℕ} (m m' : PointedMap n) :
   · rintro ⟨e, hα, hσ, hr, hp⟩
     exact ⟨e, hα, hσ, hr, hp⟩
 
+private theorem toPlanar_edge {m : ℕ} (R : BGW.RandomMaps.BDGJSRotationSystem m) :
+    R.toPlanar.edge = R.edge := by
+  let e := BGW.RandomMaps.bipartitePlanarRotationEquiv m
+  have h := congrArg (fun S : BGW.RandomMaps.BDGJSRotationSystem m => S.edge) (e.apply_symm_apply R)
+  simpa only [e, BGW.RandomMaps.bipartitePlanarRotationEquiv_apply_edge,
+    BGW.RandomMaps.bipartitePlanarRotationEquiv_symm_apply_val] using h
+
+private theorem toPlanar_vertex {m : ℕ} (R : BGW.RandomMaps.BDGJSRotationSystem m) :
+    R.toPlanar.vertex = R.vertex := by
+  let e := BGW.RandomMaps.bipartitePlanarRotationEquiv m
+  have h := congrArg (fun S : BGW.RandomMaps.BDGJSRotationSystem m => S.vertex) (e.apply_symm_apply R)
+  simpa only [e, BGW.RandomMaps.bipartitePlanarRotationEquiv_apply_vertex,
+    BGW.RandomMaps.bipartitePlanarRotationEquiv_symm_apply_val] using h
+
+private theorem facePerm_eq_trans {m : ℕ} (R : BGW.RandomMaps.BDGJSRotationSystem m) :
+    BGW.RandomMaps.facePerm R = R.edge.trans R.vertex := by
+  ext d : 1
+  rw [← BGW.RandomMaps.BDGJSRotationSystem.toPlanar_facePerm R]
+  simp only [BGW.RandomMaps.PlanarRotationSystem.facePerm, Equiv.trans_apply,
+    toPlanar_edge, toPlanar_vertex]
+
+private theorem map_card_orbit_eq {N : ℕ} {p q : Equiv.Perm (Fin N)} (h : p = q)
+    [instP : Fintype (BGW.RandomMaps.OrbitClass p)] [instQ : Fintype (Cycles q)] :
+    ((Finset.univ : Finset (BGW.RandomMaps.OrbitClass p)).val.map fun F =>
+        Nat.card {d // BGW.RandomMaps.orbit p d = F}) =
+      (Finset.univ : Finset (Cycles q)).val.map fun F => Nat.card {d // cycleOf q d = F} := by
+  subst h
+  have hinst : instP = instQ := Subsingleton.elim _ _
+  subst hinst
+  rfl
+
 private theorem faceDegrees_mapClass {n : ℕ} (m : PointedMap n) :
     LevyMaps.faceDegrees (mapClass n m) = faceDegrees m := by
   unfold mapClass LevyMaps.faceDegrees
   rw [BGW.RandomMaps.OrientedRootedPointedBipartiteMap.elim_ofRaw]
-  unfold LevyMaps.rawFaceDegrees faceDegrees BGW.RandomMaps.faceDegree
-  rfl
+  unfold LevyMaps.rawFaceDegrees faceDegrees
+  exact (Multiset.map_congr rfl fun F _ =>
+    BGW.RandomMaps.faceDegree_eq_natCard_orbit F).trans
+      (map_card_orbit_eq (facePerm_eq_trans (toRaw m).rotation))
 
 private theorem mapSpace_ofRaw {n : ℕ} (R : BGW.RandomMaps.RawOrientedPointedMap n) :
     LevyMaps.mapSpace (BGW.RandomMaps.OrientedRootedPointedBipartiteMap.ofRaw R) =

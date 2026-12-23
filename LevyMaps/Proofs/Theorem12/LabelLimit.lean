@@ -89,7 +89,7 @@ private lemma labelLimit_exists_test {q : ℕ} (u : Fin q → ℝ) (H : (D 1 ℝ
 /-- **Theorem 2.1(1), for words.** If the rescaled paths of random words, arranged uniformly and read from an
 arbitrary position, converge in law, then they converge jointly with their labels, divided by `√(2 r)` and
 interpolated linearly, to the limiting path and its Gaussian labels `Z^{1/3}`. -/
-theorem tendstoInDistribution_labels (hN : Tendsto N atTop atTop) (hr : Tendsto r atTop atTop)
+theorem tendstoInDistribution_wordLabels (hN : Tendsto N atTop atTop) (hr : Tendsto r atTop atTop)
     (hsum : ∀ j, ∀ᵐ x ∂ν j, ∑ i, x i + 1 = N j)
     (hbdd : ∀ η > 0, ∃ A : ℝ, ∀ᶠ j in atTop,
       arrangedLaw (ν j) {ω | ∃ u : I, A < |arrangedPath (r j) ω u|} ≤ ENNReal.ofReal η)

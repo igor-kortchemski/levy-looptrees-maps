@@ -101,5 +101,21 @@ proofs are not transcriptions of the paper's, and differ in particular in the fo
 
 ## Verification
 
-The checks completed on this candidate are listed here with the commit that they cover. None has been
-recorded yet.
+These checks were run on 23 December 2026, on one Linux machine. They cover the Lean sources of commit
+`f1547e2`; the commits after it change only documentation.
+
+- **Build from a fresh clone** of commit `d84d434`: `lake build LevyMaps LevyMapsChallenge LevyMapsSolution`,
+  with the dependencies at the commits of `lake-manifest.json`. No error; the only `sorry`s are those of
+  the three Challenges. Commit `f1547e2` then added one Mathlib import to `LevyMapsSolution/Theorem11.lean`,
+  so that a repeated definition uses the same instance as in the Challenge; that file was rebuilt.
+- **Axioms:** the three compared theorems and the library theorems of the table above depend only on
+  `propext`, `Classical.choice` and `Quot.sound`.
+- **Comparison** with `scripts/local_compare.py`: the compared theorem and all the constants that it
+  reaches agree in the Challenge and in the Solution, only the permitted axioms are used, and the
+  Solution replays in `leanchecker` and in NanoDa. It passed for Theorem 1.1 at commit `f1547e2`, and
+  for Theorems 1.2 and 6.2 at commit `d84d434`, whose sources for these two theorems are the same.
+- **Statements:** an AI reviewer that had not written them compared the three Challenges with the paper
+  and found them faithful, with the differences listed above.
+
+The comparison script is a local diagnostic, without a sandbox. The official verification of Palomar has
+not been run.

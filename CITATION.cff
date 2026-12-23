@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: >-
+  To cite the formalization, cite this repository and identify the commit used;
+  to cite the mathematics, cite the paper listed under references.
+title: "Random Lévy looptrees and Lévy maps: Lean formalization"
+type: software
+authors:
+  - family-names: Kortchemski
+    given-names: Igor
+repository-code: https://github.com/igor-kortchemski/levy-looptrees-maps
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - formalization
+  - Lévy processes
+  - looptrees
+  - random planar maps
+  - fractal dimensions
+abstract: >-
+  Lean 4 formalization of the three main theorems of "Random Lévy looptrees and
+  Lévy maps" by Igor Kortchemski and Cyril Marzouk (Ann. Appl. Probab. 35 (2025),
+  no. 6): the Hausdorff, packing and Minkowski dimensions of Lévy looptrees
+  (Theorem 1.1) and of Lévy maps (Theorem 1.2), and the convergence of Lévy
+  looptrees with their Gaussian labels when the Lévy process varies (Theorem 6.2).
+  The proofs use only the axioms propext, Classical.choice and Quot.sound.
+  Produced with AI assistance; the Lean kernel checks the proofs.
+references:
+  - type: article
+    title: "Random Lévy looptrees and Lévy maps"
+    authors:
+      - family-names: Kortchemski
+        given-names: Igor
+      - family-names: Marzouk
+        given-names: Cyril
+    journal: "The Annals of Applied Probability"
+    volume: 35
+    issue: "6"
+    year: 2025
+    start: 3973
+    end: 4029
+    doi: 10.1214/25-AAP2212
+    url: https://doi.org/10.1214/25-AAP2212

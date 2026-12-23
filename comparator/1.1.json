@@ -1,0 +1,13 @@
+{
+  "challenge_module": "LevyMapsChallenge.Theorem11",
+  "solution_module": "LevyMapsSolution.Theorem11",
+  "theorem_names": [
+    "LevyMaps.Challenge.looptree_dimensions"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

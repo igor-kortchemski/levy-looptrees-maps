@@ -1,0 +1,43 @@
+name: Palomar full mechanical preflight
+
+# Manual dispatch only. Runs Palomar's official verifier (mode: full) on this commit for one
+# entry: comparator/X.json with entries/X/formalization.yaml, for X in 1.1, 1.2 and 6.2.
+# It does not submit or register a result; inspect its mechanical report afterwards.
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "Exactly 12 lowercase letters or digits"
+        required: true
+        type: string
+      entry:
+        description: "Entry to verify"
+        required: true
+        type: choice
+        options: ["1.1", "1.2", "6.2"]
+      authorization_relationship:
+        description: "Truthful relationship to the formalization (recorded in the report)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: ${{ !github.event.repository.private }}
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@d066dabad07f4926a9cc6e51c0a69424d3305af0
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: d066dabad07f4926a9cc6e51c0a69424d3305af0
+      request_id: ${{ inputs.request_id }}
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        ${{ format(
+          '{{"comparator_config_path":{0},"formalization_metadata_path":{1},"authorization_relationship":{2}}}',
+          toJSON(format('comparator/{0}.json', inputs.entry)),
+          toJSON(format('entries/{0}/formalization.yaml', inputs.entry)),
+          toJSON(inputs.authorization_relationship)
+        ) }}

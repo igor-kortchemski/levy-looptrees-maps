@@ -1,0 +1,31 @@
+name = "levyMaps"
+version = "0.1.0"
+defaultTargets = ["LevyMaps"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4.git"
+# Mathlib v4.35.0
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[require]]
+name = "bgw"
+git = "https://github.com/igor-kortchemski/random-trees-lean.git"
+# random-trees-lean v1.1.2
+rev = "2c870a62a4ce3c51a451342f7d4431b7d3a559c1"
+
+[[lean_lib]]
+name = "LevyMaps"
+
+# The Palomar interfaces: one Challenge and one Solution module per theorem.
+[[lean_lib]]
+name = "LevyMapsChallenge"
+roots = ["LevyMapsChallenge.Theorem11", "LevyMapsChallenge.Theorem12", "LevyMapsChallenge.Theorem62"]
+
+[[lean_lib]]
+name = "LevyMapsSolution"
+roots = ["LevyMapsSolution.Theorem11", "LevyMapsSolution.Theorem12", "LevyMapsSolution.Theorem62"]

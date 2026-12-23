@@ -1,0 +1,119 @@
+# Metadata of the formalization, schema v0.4. Palomar entry for Theorem 1.2 (comparator/1.2.json).
+version: "v0.4"
+project:
+  name: "Random Lévy looptrees and Lévy maps"
+  description: >-
+    Lean 4 formalization of Theorem 1.2 of "Random Lévy looptrees and Lévy maps"
+    by Igor Kortchemski and Cyril Marzouk (Ann. Appl. Probab. 35 (2025), no. 6),
+    on the dimensions of Lévy maps. The repository proves Theorems 1.1, 1.2 and
+    6.2 of the paper, one entry each. Setting: X is a Lévy process without
+    negative jumps, with E[exp(-l X_1)] = exp(psi(l)) for l >= 0 and psi(l) = -d
+    l + beta l^2 + integral of (exp(-l r) - 1 + l r) pi(dr). Standing
+    assumptions, those of the paper: beta >= 0, pi is carried by (0, infinity),
+    the integral of min(r, r^2) pi(dr) is finite, X has infinite variation (beta
+    > 0, or the integral of r pi(dr) over (0,1) is infinite), and for every t >
+    0 the characteristic function of X_t is integrable. The exponents are gamma
+    = sup{c >= 0 : l^{-c} psi(l) -> infinity} and eta = inf{c >= 0 : l^{-c}
+    psi(l) -> 0} as l -> infinity. Let M_k be random rooted pointed bipartite
+    plane maps with N_k edges, N_k strictly increasing, such that the
+    probability of a map depends only on the number of its faces of each degree
+    (property (2.10) of the paper). Suppose that their coding bridges, whose
+    increments are arranged in uniform random order, divided by r_k > 0 with r_k
+    -> infinity, converge in law to the bridge of X from 0 to 0 with unit
+    duration, for the Skorokhod J1 topology. Theorem 1.2: 1 <= gamma <= eta <=
+    2; from every subsequence one can extract a further one along which the
+    vertex sets of the maps, with the graph distance multiplied by (2
+    r_k)^{-1/2} and the uniform probability measure, converge in law for the
+    Gromov-Hausdorff-Prokhorov topology; and for every subsequential limit M,
+    almost surely, the Hausdorff and lower Minkowski dimensions of M equal 2
+    gamma, and its packing and upper Minkowski dimensions equal 2 eta.
+  authors:
+    - Igor Kortchemski
+  license: Apache-2.0
+  responsible_maintainers:
+    - Igor Kortchemski
+classification:
+  arxiv: [math.PR]
+  msc2020: [60F17, 60C05, 60G51, 05C80]
+sources:
+  - title: "Random Lévy looptrees and Lévy maps"
+    authors: [Igor Kortchemski, Cyril Marzouk]
+    id: arXiv:2402.04098v3
+    type: paper
+    location: https://arxiv.org/abs/2402.04098v3
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Ann. Appl. Probab. 35 (2025), no. 6, 3973-4029, doi:10.1214/25-AAP2212, with
+      the same numbering. Igor Kortchemski, a coauthor of the paper, made the
+      formalization; Cyril Marzouk did not take part in it. The paper is not
+      redistributed in this repository and is not covered by the code license.
+related_formalizations:
+  - id: https://github.com/igor-kortchemski/random-trees-lean
+    relationship: builds-on
+    note: >-
+      Lake dependency, v1.1.2, commit 2c870a62a4ce3c51a451342f7d4431b7d3a559c1:
+      Skorokhod spaces, Lévy processes, looptrees, Gromov-Hausdorff-Prokhorov
+      distance, plane trees and maps. The Challenge does not use it.
+status:
+  scope: >-
+    The repository proves Theorems 1.1, 1.2 and 6.2 of the paper; its other 22
+    numbered results are not formalized here. No result cited by the paper is
+    assumed. This entry compares Theorem 1.2, restated in
+    LevyMapsChallenge/Theorem12.lean with all its definitions and Mathlib
+    imports only.
+  # The sorry of the Challenge is deliberate and is not counted here.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: LevyMaps.Challenge12.levyMap_dimensions
+      file: LevyMapsSolution/Theorem12.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/1.2.json
+automation:
+  methods:
+    - method: agent
+      models: [Claude Opus, Claude Sonnet, GPT-6.3 Astra, GPT-6.2 Sol, Gemini Carbon High, DeepSeek, Kimi]
+      framework: Claude Code, OpenAI Codex and Open Math OS
+      tool_setup: >-
+        Lean 4.35.0 and Mathlib v4.35.0. Claude Opus and Sonnet coordinated, planned
+        and audited, and wrote definitions, statements and proofs; DeepSeek and Kimi
+        (Moonshot AI) models wrote most proofs through Open Math OS; GPT-6.3 Astra
+        and Gemini Carbon High reviewed proof routes, and Astra and GPT-6.2 Sol
+        reviewed statements. Lean's Comparator, leanchecker and NanoDa check the
+        Challenge against the Solution.
+  notes: >-
+    The code and documentation were produced with AI assistance under the
+    direction of Igor Kortchemski, a coauthor of the paper, who approved the
+    formal statements before proof work on them. Agent audits are not human peer
+    review, and no human line-by-line review of the proofs is claimed.
+fidelity:
+  divergences: >-
+    The paper states the theorem for subsequential limits of maps that it
+    introduces in Section 1.2 and Theorem 2.3; Lean states the hypotheses on the
+    maps explicitly, and adds the existence of subsequential limits. The
+    hypothesis is on the coding bridge, whose increments are in uniform random
+    order, instead of the excursion. As in the paper, the bridge with n + 1
+    increments is read at times floor(n t). Maps are pairs of permutations of
+    numbered oriented edges, and laws of maps are taken up to renumbering.
+    Convergence in law is tested on bounded functions that preserve convergent
+    sequences, which for a metric topology are the bounded continuous functions.
+review:
+  status: self-assessed
+  notes: >-
+    The statement was compared with the paper by AI reviewers separate from its
+    author, then approved by Igor Kortchemski before proof work. The kernel
+    checks every proof. The checks completed and the commits they covered are in
+    FORMALIZATION_REPORT.md, section Verification.
+alignment:
+  namespace: LevyMaps.Challenge12
+  statements:
+    - source: 'Theorem 1.2'
+      lean: LevyMaps.Challenge12.levyMap_dimensions
+      module: LevyMapsSolution.Theorem12
+      status: proved
+      note: 'Dimensions of Lévy maps; compared'
+acknowledgements: >-
+  Lean, Mathlib and random-trees-lean.

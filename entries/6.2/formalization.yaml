@@ -1,0 +1,119 @@
+# Metadata of the formalization, schema v0.4. Palomar entry for Theorem 6.2 (comparator/6.2.json).
+version: "v0.4"
+project:
+  name: "Random Lévy looptrees and Lévy maps"
+  description: >-
+    Lean 4 formalization of Theorem 6.2 of "Random Lévy looptrees and Lévy maps"
+    by Igor Kortchemski and Cyril Marzouk (Ann. Appl. Probab. 35 (2025), no. 6),
+    on the convergence of Lévy looptrees with their labels. The repository
+    proves Theorems 1.1, 1.2 and 6.2 of the paper, one entry each. Setting: X is
+    a Lévy process without negative jumps, with E[exp(-l X_1)] = exp(psi(l)) for
+    l >= 0 and psi(l) = -d l + beta l^2 + integral of (exp(-l r) - 1 + l r)
+    pi(dr). Standing assumptions, those of the paper: beta >= 0, pi is carried
+    by (0, infinity), the integral of min(r, r^2) pi(dr) is finite, X has
+    infinite variation (beta > 0, or the integral of r pi(dr) over (0,1) is
+    infinite), and for every t > 0 the characteristic function of X_t is
+    integrable. Let X^k, k in N, and X be such processes, and suppose that for
+    every t > 0 the transition density of X^k at time t converges uniformly on R
+    to that of X. The looptree Loop^{1/2} of a path is the quotient of [0,1] by
+    the looptree distance in which the continuous part has the factor 1/2, with
+    the image of Lebesgue measure; given the path, the labels Z^{1/3} are a
+    continuous centred Gaussian process whose covariance is 1/3 times an infimum
+    of the continuous part plus the covariances of Brownian bridges on the
+    cycles. Theorem 6.2: the path, its looptree Loop^{1/2} and its labels
+    Z^{1/3} converge jointly in law, for the Skorokhod J1,
+    Gromov-Hausdorff-Prokhorov and uniform topologies respectively, in three
+    cases: for the processes restricted to [0,1]; for their bridges from 0 to
+    any fixed real x with unit duration; and for their excursions, the Vervaat
+    transforms of their bridges from 0 to 0. The statement includes the
+    existence of the looptrees and of the labels.
+  authors:
+    - Igor Kortchemski
+  license: Apache-2.0
+  responsible_maintainers:
+    - Igor Kortchemski
+classification:
+  arxiv: [math.PR]
+  msc2020: [60F17, 60C05, 60G51, 05C80]
+sources:
+  - title: "Random Lévy looptrees and Lévy maps"
+    authors: [Igor Kortchemski, Cyril Marzouk]
+    id: arXiv:2402.04098v3
+    type: paper
+    location: https://arxiv.org/abs/2402.04098v3
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Ann. Appl. Probab. 35 (2025), no. 6, 3973-4029, doi:10.1214/25-AAP2212, with
+      the same numbering. Igor Kortchemski, a coauthor of the paper, made the
+      formalization; Cyril Marzouk did not take part in it. The paper is not
+      redistributed in this repository and is not covered by the code license.
+related_formalizations:
+  - id: https://github.com/igor-kortchemski/random-trees-lean
+    relationship: builds-on
+    note: >-
+      Lake dependency, v1.1.2, commit 2c870a62a4ce3c51a451342f7d4431b7d3a559c1:
+      Skorokhod spaces, Lévy processes, looptrees, Gromov-Hausdorff-Prokhorov
+      distance, plane trees and maps. The Challenge does not use it.
+status:
+  scope: >-
+    The repository proves Theorems 1.1, 1.2 and 6.2 of the paper; its other 22
+    numbered results are not formalized here. No result cited by the paper is
+    assumed. This entry compares Theorem 6.2, restated in
+    LevyMapsChallenge/Theorem62.lean with all its definitions and Mathlib
+    imports only.
+  # The sorry of the Challenge is deliberate and is not counted here.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: LevyMaps.Challenge62.labelledLooptrees_converge
+      file: LevyMapsSolution/Theorem62.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/6.2.json
+automation:
+  methods:
+    - method: agent
+      models: [Claude Opus, Claude Sonnet, GPT-6.3 Astra, GPT-6.2 Sol, Gemini Carbon High, DeepSeek, Kimi]
+      framework: Claude Code, OpenAI Codex and Open Math OS
+      tool_setup: >-
+        Lean 4.35.0 and Mathlib v4.35.0. Claude Opus and Sonnet coordinated, planned
+        and audited, and wrote definitions, statements and proofs; DeepSeek and Kimi
+        (Moonshot AI) models wrote most proofs through Open Math OS; GPT-6.3 Astra
+        and Gemini Carbon High reviewed proof routes, and Astra and GPT-6.2 Sol
+        reviewed statements. Lean's Comparator, leanchecker and NanoDa check the
+        Challenge against the Solution.
+  notes: >-
+    The code and documentation were produced with AI assistance under the
+    direction of Igor Kortchemski, a coauthor of the paper, who approved the
+    formal statements before proof work on them. Agent audits are not human peer
+    review, and no human line-by-line review of the proofs is claimed.
+fidelity:
+  divergences: >-
+    The hypothesis is for t > 0, since there is no density at t = 0, where the
+    paper prints t >= 0. The looptree distance is the sum over all jumps of the
+    distances on the corresponding cycles: formula (2.6) of the paper gives this
+    distance for excursions, but is not a distance for paths that go below their
+    starting point, such as the process or its bridges (the repository proves
+    that the two agree for excursions). The parameter is an integer k ->
+    infinity, where the paper has a real one. The labels are defined on a copy
+    of the path, since the original probability space need not carry them; their
+    conditional law given the path is described by its characteristic functions.
+review:
+  status: self-assessed
+  notes: >-
+    The statement was compared with the paper by AI reviewers separate from its
+    author, then approved by Igor Kortchemski before proof work. The kernel
+    checks every proof. The checks completed and the commits they covered are in
+    FORMALIZATION_REPORT.md, section Verification.
+alignment:
+  namespace: LevyMaps.Challenge62
+  statements:
+    - source: 'Theorem 6.2'
+      lean: LevyMaps.Challenge62.labelledLooptrees_converge
+      module: LevyMapsSolution.Theorem62
+      status: proved
+      note: 'Convergence of Lévy looptrees with their labels; compared'
+acknowledgements: >-
+  Lean, Mathlib and random-trees-lean.

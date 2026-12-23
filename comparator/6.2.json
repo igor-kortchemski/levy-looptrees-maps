@@ -1,0 +1,13 @@
+{
+  "challenge_module": "LevyMapsChallenge.Theorem62",
+  "solution_module": "LevyMapsSolution.Theorem62",
+  "theorem_names": [
+    "LevyMaps.Challenge62.labelledLooptrees_converge"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

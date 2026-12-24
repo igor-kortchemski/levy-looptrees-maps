@@ -1,6 +1,9 @@
 module
 
 public import LevyMaps.Statements.MapLimitDefinitions
+public import LevyMaps.Statements.BrownianSphere
+public import LevyMaps.Proofs.Brownian.TwoPoint
+public import LevyMaps.Proofs.Brownian.LimitSpace
 public import LevyMaps.Proofs.Theorem23.RadialLimit
 public import LevyMaps.Proofs.Theorem23.JointLimits
 public import LevyMaps.Proofs.Theorem23.WithLooptrees
@@ -27,6 +30,7 @@ section DiscreteMaps
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {T : LevyTriple} {X : Ω → DLoc} {Q : ProbabilityMeasure (D 1 ℝ)}
   {L : ProbabilityMeasure (D 1 ℝ × C(I, ℝ))}
+  {B : ProbabilityMeasure (C(I, ℝ) × C(I, ℝ))}
   {N : ℕ → ℕ} {μ : ∀ k, Measure (PointedMap (N k))} [∀ k, IsProbabilityMeasure (μ k)]
   {r : ℕ → ℝ}
 
@@ -109,23 +113,25 @@ theorem jointMapLimit_looptree_converges (hT : T.Admissible) (hX : IsLevyProcess
         (fun j => μ (φ j)) (Λ : Measure MapCode) := by
   exact reduction_jointMapLimit_looptree_converges hT hX hint hQ hN hμ hr hr' hB ha ha0 hodd
 
-/-- **Theorem 2.3(5), Brownian case.** If the Lévy measure vanishes, and the
-Brownian two-point identity holds, the whole sequence converges to the
-joint law with the chain distance and to the corresponding measured sphere.
-The chain distance uses the actual labels, including the factor
-(2 β)^(1/4) / √3 relative to the standard Brownian sphere. -/
+/-- **Theorem 2.3(5), Brownian case.** If the Lévy measure vanishes, the whole sequence of rescaled
+codes converges to the joint law with the chain distance, and the rescaled measured maps converge
+to the Brownian sphere with distances multiplied by `(2 β)^(1/4) / √3`. -/
 theorem mapCodes_converge_brownian (hT : T.Admissible) (hX : IsLevyProcess T X P)
     (hint : HasIntegrableCharFun X P) (hQ : IsBridgeLaw X P Q) (hBrownian : T.π = 0)
     (hL : IsLabelledLaw (1 / 3) ((Q : Measure (D 1 ℝ)).map vervaatD) L)
-    (hBrownianTwoPoint : BrownianTwoPointIdentity L)
+    (hSphere : BrownianMap.IsLabelledExcursionLaw B)
     (hN : StrictMono N) (hμ : ∀ k, DependsOnFaceDegrees (μ k))
     (hr : ∀ k, 0 < r k) (hr' : Tendsto r atTop atTop)
     (hB : Tendsto (fun k => bridgePathLaw (μ k) (r k)) atTop (𝓝 Q)) :
     ∃ Λ : ProbabilityMeasure MapCode, IsMapStarLaw L Λ ∧
       IsJointMapLimit μ r id Λ ∧
-      Tendsto (fun k => rescaledMapLaw (μ k) (r k) (hr k)) atTop (𝓝 (Λ.map fun p => codeSpace p.2)) := by
-  exact reduction_mapCodes_converge_brownian hT hX hint hQ hBrownian hL hBrownianTwoPoint hN hμ hr
-    hr' hB
+      (Λ.map fun p => codeSpace p.2) = scaledSphereLaw T.β (beta_pos hT hBrownian) B ∧
+      Tendsto (fun k => rescaledMapLaw (μ k) (r k) (hr k)) atTop
+        (𝓝 (scaledSphereLaw T.β (beta_pos hT hBrownian) B)) := by
+  obtain ⟨Λ, hΛ, hlim, hconv⟩ := reduction_mapCodes_converge_brownian hT hX hint hQ hBrownian hL
+    (reduction_brownianTwoPointIdentity hT hX hint hQ hBrownian hL) hN hμ hr hr' hB
+  have hspace := map_codeSpace_eq_scaledSphereLaw hT hX hint hQ hBrownian hL hSphere hΛ
+  exact ⟨Λ, hΛ, hlim, hspace, hspace ▸ hconv⟩
 
 /-- **Theorem 2.3(5), stable case.** For Laplace exponent c q^α with c positive
 and 1 < α < 2, the stable two-point identity implies convergence of the whole

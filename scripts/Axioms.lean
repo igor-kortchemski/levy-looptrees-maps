@@ -18,6 +18,7 @@ run_cmd do
     `LevyMaps.pointDistCode_converges,
     `LevyMaps.jointMapLimit_theorem23,
     `LevyMaps.jointMapLimit_looptree_converges,
+    `LevyMaps.brownianTwoPointIdentity,
     `LevyMaps.mapCodes_converge_brownian,
     `LevyMaps.mapCodes_converge_stable,
     `LevyMaps.corollary31,

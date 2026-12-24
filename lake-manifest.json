@@ -3,14 +3,26 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
+   "url": "https://github.com/igor-kortchemski/brownian-map-lean.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "07325bb0267b1f2f2d9bcab68c39e87285e96d1d",
+   "name": "brownianMap",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "07325bb0267b1f2f2d9bcab68c39e87285e96d1d",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/igor-kortchemski/random-trees-lean.git",
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "2c870a62a4ce3c51a451342f7d4431b7d3a559c1",
+   "rev": "00c8fa9588371dbdf4b4badb2f446110bf65d920",
    "name": "bgw",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "2c870a62a4ce3c51a451342f7d4431b7d3a559c1",
+   "inputRev": "00c8fa9588371dbdf4b4badb2f446110bf65d920",
    "inherited": false,
    "configFile": "lakefile.toml"
   },

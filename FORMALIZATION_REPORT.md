@@ -9,14 +9,15 @@ and Cyril Marzouk. Notation is that of the paper.
   3973–4029, doi:10.1214/25-AAP2212, has the same numbering.
 - **In scope:** the 25 numbered theorems, propositions, lemmas and corollaries. All are proved, in the
   form described below.
-- **Assumed:** no result cited by the paper, except in the uniqueness statements of Theorems 2.3(5) and
-  6.3, which have an explicit hypothesis (see [below](#theorems-21-23-63-and-corollary-31)).
+- **Assumed:** no result cited by the paper, except in the stable case of the uniqueness statements of
+  Theorems 2.3(5) and 6.3, which has an explicit hypothesis (see [below](#theorems-21-23-63-and-corollary-31)).
 - **Not formalized:** the remarks; the identification of the Poisson model of Lemmas 4.5 and 4.6 with the
   spine of the looptree; Proposition 4.10 in the infinite looptree; the identity between processes of
-  Theorems 2.3(4) and 6.3, which is replaced by its version for two uniform points; and the identification
-  of the limits of Theorems 2.3(5) and 6.3 with the Brownian sphere and the stable maps: the limit is given
-  by the chain distance $D^*$.
-- **Lean:** toolchain `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`, random-trees-lean `v1.1.2`.
+  Theorems 2.3(4) and 6.3, which is replaced by its version for two uniform points; and, in the stable
+  case, the identification of the limits of Theorems 2.3(5) and 6.3 with the stable maps: the limit is
+  given by the chain distance $D^*$.
+- **Lean:** toolchain `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`, random-trees-lean `v1.1.3`,
+  brownian-map-lean `v0.2.0`.
 
 ## Result correspondence
 
@@ -38,7 +39,7 @@ Mathlib-only statement and no entry.
 | Paper | Library | Module of `LevyMaps/Statements` |
 | --- | --- | --- |
 | Theorem 2.1 | `labelledBridge_converges`, `labelledBridge_looptree_converges` | [`Theorem21`](LevyMaps/Statements/Theorem21.lean) |
-| Theorem 2.3 | `pointDistCode_converges`, `jointMapLimit_theorem23`, `jointMapLimit_looptree_converges`, `mapCodes_converge_brownian`, `mapCodes_converge_stable` | [`Theorem23`](LevyMaps/Statements/Theorem23.lean) |
+| Theorem 2.3 | `pointDistCode_converges`, `jointMapLimit_theorem23`, `jointMapLimit_looptree_converges`, `mapCodes_converge_brownian`, `mapCodes_converge_stable` | [`Theorem23`](LevyMaps/Statements/Theorem23.lean), with [`BrownianSphere`](LevyMaps/Statements/BrownianSphere.lean) and [`BrownianTwoPoint`](LevyMaps/Statements/BrownianTwoPoint.lean) |
 | Corollary 3.1 | `corollary31`, from `corollary31_conditional` and `corollary31_bridges_converge` | [`Corollary31`](LevyMaps/Statements/Corollary31.lean) |
 | Proposition 4.1 | `looptree_ae_volume_ball_lt` | [`LooptreeEstimates`](LevyMaps/Statements/LooptreeEstimates.lean) |
 | Proposition 4.2 | `jointMapLimit_ae_volume_ball_lt` | [`JointLimit`](LevyMaps/Statements/JointLimit.lean) |
@@ -134,15 +135,22 @@ starting point, the distance of Theorem 6.2 is that of formula (2.6).
    independent uniform $U$ and $V$, independent of the limit (`MapTwoPointIdentity`). It is also the form
    used in Theorem 6.3.
 3. **Uniqueness, Theorem 2.3(5) and the end of Theorem 6.3.** The proof of the paper takes one
-   ingredient from the works it cites, the two-point identity for the explicit distance $D^*$
-   (`mapDistStar`): $D^*(U,V)$ has the law of $Z_U-\min Z$. Here the convergence of the whole sequence
-   is proved with this identity as a hypothesis on the limit, named `BrownianTwoPointIdentity` when the
-   Lévy measure vanishes and `StableTwoPointIdentity` when $\psi(\lambda)=c\lambda^\alpha$. These
-   hypotheses are not proved here.
-4. **Scale.** The statements use the labels of the excursion itself. With the convention above, the
-   Brownian limit is $(2\beta)^{1/4}/\sqrt3$ times the standard Brownian sphere, where the paper prints
-   $\sqrt{\beta/3}$. This comparison, and the factor $c^{1/(2\alpha)}$ of the stable case, are not Lean
-   statements.
+   ingredient from the works it cites, the two-point identity for the explicit distance $D^\ast$
+   (`mapDistStar`): $D^\ast(U,V)$ has the law of $Z_U-\min Z$. When the Lévy measure vanishes, this identity
+   is the theorem `brownianTwoPointIdentity`, deduced from the two-point law of the library
+   brownian-map-lean, and the convergence has no further hypothesis. When
+   $\psi(\lambda)=c\lambda^\alpha$ with $1<\alpha<2$, it is a hypothesis on the limit, named
+   `StableTwoPointIdentity`, which is not proved here.
+4. **Brownian case.** The limit of the rescaled measured maps is the Brownian sphere of
+   brownian-map-lean with distances multiplied by $(2\beta)^{1/4}/\sqrt3$ (`scaledSphereLaw`), where the
+   paper prints $\sqrt{\beta/3}$. The standard sphere is that of an excursion $\mathbf e$ of the standard
+   Brownian motion and of labels with covariance $\min_{[s,t]}\mathbf e$. For
+   $\psi(\lambda)=\beta\lambda^2-d\lambda$ the excursion is $\sqrt{2\beta}\,\mathbf e$ and the labels have
+   covariance $\frac{\sqrt{2\beta}}3\min_{[s,t]}\mathbf e$, hence the factor. The hypothesis
+   `BrownianMap.IsLabelledExcursionLaw B` in the statements only names the law of the standard labelled
+   excursion, which exists and is unique (`BrownianMap.existsUnique_isLabelledExcursionLaw`). In the
+   stable case, the factor $c^{1/(2\alpha)}$ of the paper is not a Lean statement: the labels are those of the
+   excursion itself.
 5. **Times of the map distances (Theorem 2.3 and all results on the limits of the maps).** The paper
    lists each vertex of the map once, the distinguished vertex first. These distances then have no
    continuous limit near time $0$ in general, since the distinguished vertex is far from the root of the
@@ -194,6 +202,9 @@ proofs are not transcriptions of the paper's, and differ in particular in the fo
   Lemma 4.12.
 - **Theorem 6.2.** The small jumps are treated by comparing the path with exchangeable increments on a
   grid.
+- **Theorems 2.3(5) and 6.3, Brownian case.** The bridge and the excursion of a Lévy process without jumps
+  are identified with $\sqrt{2\beta}$ times the standard ones, whatever the drift, and the chain distance
+  $D^*$ with that of brownian-map-lean (modules `LevyMaps/Proofs/Brownian`).
 - **Corollary 3.1.** The supremum of the stable process with drift is shown to increase only by jumps by a
   direct argument on short time windows, since its law is singular to that without drift.
 

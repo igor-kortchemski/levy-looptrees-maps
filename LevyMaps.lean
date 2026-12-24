@@ -10,6 +10,8 @@ public import LevyMaps.Statements.LooptreeGeometry
 public import LevyMaps.Statements.SpinePoisson
 public import LevyMaps.Statements.BrownianRuin
 public import LevyMaps.Statements.Theorem21
+public import LevyMaps.Statements.BrownianSphere
+public import LevyMaps.Statements.BrownianTwoPoint
 public import LevyMaps.Statements.Theorem23
 public import LevyMaps.Statements.Theorem63
 public import LevyMaps.Statements.Corollary31
@@ -32,10 +34,11 @@ Igor Kortchemski and Cyril Marzouk (arXiv:2402.04098v3). The statements are in `
   spine of the excursion is not formalized;
 * `BrownianRuin`: Lemma 4.12, on the first passages of Brownian motion at dyadic scales;
 * `Theorem21`: Theorem 2.1, the convergence of labelled bridges and of their looptrees;
-* `Theorem23`: Theorem 2.3, the subsequential limits of the maps; the uniqueness of the limit is proved under an explicit
-  hypothesis on the distance between two uniform points, separately in the Brownian and stable cases;
+* `Theorem23`: Theorem 2.3, the subsequential limits of the maps. The limit is unique in the Brownian case, where it is
+  the Brownian sphere with distances multiplied by an explicit factor (`BrownianSphere`, `BrownianTwoPoint`), and in the
+  stable case under an explicit hypothesis on the distance between two uniform points;
 * `Theorem63`: Theorem 6.3, the convergence of the limits of the maps when the Lévy processes converge, with the uniqueness
-  under the same hypotheses;
+  in the same two cases;
 * `Corollary31`: Corollary 3.1, the limits of biconditioned Boltzmann maps and of their looptrees, coded by a stable
   bridge with drift.
 -/

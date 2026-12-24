@@ -52,9 +52,15 @@ related_formalizations:
   - id: https://github.com/igor-kortchemski/random-trees-lean
     relationship: builds-on
     note: >-
-      Lake dependency, v1.1.2, commit 2c870a62a4ce3c51a451342f7d4431b7d3a559c1:
+      Lake dependency, v1.1.3, commit 00c8fa9588371dbdf4b4badb2f446110bf65d920:
       Skorokhod spaces, Lévy processes, looptrees, Gromov-Hausdorff-Prokhorov
       distance, plane trees and maps. The Challenge does not use it.
+  - id: https://github.com/igor-kortchemski/brownian-map-lean
+    relationship: builds-on
+    note: >-
+      Lake dependency, v0.2.0, commit 07325bb0267b1f2f2d9bcab68c39e87285e96d1d:
+      the Brownian sphere and its two-point law, used in the library for the
+      Brownian case of Theorems 2.3 and 6.3. This entry does not use it.
 status:
   scope: >-
     The repository proves Theorems 1.1, 1.2 and 6.2 of the paper; its other 22
@@ -121,5 +127,5 @@ alignment:
       status: proved
       note: 'Dimensions of Lévy maps; compared'
 acknowledgements: >-
-  Lean, Mathlib and random-trees-lean, which includes parts of the projects
-  BrownianMotion and KolmogorovExtension4.
+  Lean, Mathlib, brownian-map-lean and random-trees-lean, which includes parts of
+  the projects BrownianMotion and KolmogorovExtension4.

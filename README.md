@@ -13,8 +13,10 @@ maps* by Igor Kortchemski and Cyril Marzouk, *The Annals of Applied Probability*
 corollaries of the paper are formalized and proved, some of them in a corrected or adapted form given
 below. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry`
 outside the Challenges.** No result cited by the paper is assumed, except in one place: the uniqueness
-of the limit in the Brownian and stable cases of Theorems 2.3 and 6.3 has an explicit hypothesis. The
-remarks are not formalized.
+of the limit in the stable case of Theorems 2.3 and 6.3 has an explicit hypothesis. In the Brownian
+case the limit is proved to be the Brownian sphere, up to an explicit factor, with the library
+[brownian-map-lean](https://github.com/igor-kortchemski/brownian-map-lean). The remarks are not
+formalized.
 
 Links: [statements](LevyMaps/Statements) · [correspondence record](FORMALIZATION_REPORT.md) ·
 [verification](#verify).
@@ -42,9 +44,9 @@ The first three theorems are also stated with Mathlib only, in the *compared sta
 | Theorem 1.2 | [`LevyMaps.Challenge12.levyMap_dimensions`](LevyMapsChallenge/Theorem12.lean) | the rescaled maps have subsequential limits in law for the Gromov–Hausdorff–Prokhorov topology, and almost surely every such limit has Hausdorff and lower Minkowski dimension $2\boldsymbol\gamma$, and packing and upper Minkowski dimension $2\boldsymbol\eta$ |
 | Theorem 6.2 | [`LevyMaps.Challenge62.labelledLooptrees_converge`](LevyMapsChallenge/Theorem62.lean) | if the transition densities of Lévy processes $X^k$ converge uniformly to those of $X$ at every time $t>0$, then the paths, their looptrees $\mathrm{Loop}^{1/2}$ and their Gaussian labels $Z^{1/3}$ converge jointly in law, for the processes on $[0,1]$, their bridges and their excursions |
 | Theorem 2.1 | [`labelledBridge_converges`, `labelledBridge_looptree_converges`](LevyMaps/Statements/Theorem21.lean) | exchangeable bridges with steps at least $-1$ whose rescalings converge to the bridge of $X$ have excursions and uniform good labels that converge jointly to $X^{\mathrm{ex}}$ and $Z^{1/3}$; if moreover the number of odd steps, divided by $r_n^2$, converges in probability to $2a\beta$, the looptrees converge jointly to $\mathrm{Loop}^{(a+1)/2}(X^{\mathrm{ex}})$ |
-| Theorem 2.3 | [`jointMapLimit_theorem23`](LevyMaps/Statements/Theorem23.lean) and four others | the path, the labels and the distances of the maps have joint subsequential limits, with the bounds and the two-point law of the paper; in the Brownian and stable cases the limit is unique and given by the chain distance $D^*$, under a hypothesis |
+| Theorem 2.3 | [`jointMapLimit_theorem23`](LevyMaps/Statements/Theorem23.lean) and four others | the path, the labels and the distances of the maps have joint subsequential limits, with the bounds and the two-point law of the paper; in the Brownian case ([`mapCodes_converge_brownian`](LevyMaps/Statements/Theorem23.lean)) the whole sequence of rescaled maps converges in law to the Brownian sphere, with distances multiplied by $(2\beta)^{1/4}/\sqrt3$; in the stable case the limit is unique and given by the chain distance $D^*$, under a hypothesis |
 | Corollary 3.1 | [`corollary31`](LevyMaps/Statements/Corollary31.lean) | for biconditioned Boltzmann maps whose step distribution is centred with $\nu(k)\sim c\,k^{-1-\alpha}$, $1<\alpha<2$, the looptrees converge and have dimension $\alpha$, and the subsequential limits of the maps have dimension $2\alpha$ |
-| Theorem 6.3 | [`jointMapLimits_converge`](LevyMaps/Statements/Theorem63.lean) | in the setting of Theorem 6.2, the limits of the maps are tight and their limits are limits of maps for $X$, jointly with the looptrees |
+| Theorem 6.3 | [`jointMapLimits_converge`](LevyMaps/Statements/Theorem63.lean) | in the setting of Theorem 6.2, the limits of the maps are tight and their limits are limits of maps for $X$, jointly with the looptrees; uniqueness of the limit in the Brownian and stable cases, as in Theorem 2.3 |
 
 The [report](FORMALIZATION_REPORT.md#result-correspondence) lists the 18 other results, with their Lean
 names. In Theorem 1.2, the law of the maps depends only on the face degrees, and their coding bridges,
@@ -54,9 +56,13 @@ $(2r_k)^{-1/2}$.
 The main points where the Lean statements are not those of the printed text are:
 
 - **Uniqueness (Theorems 2.3 and 6.3).** The proof uses a two-point identity which the paper takes
-  from cited works. Here this identity is a named hypothesis, `BrownianTwoPointIdentity` or
-  `StableTwoPointIdentity`: for two independent uniform points $U$ and $V$, the explicit distance
-  $D^*(U,V)$ of the limit has the law of $Z_U-\min Z$.
+  from cited works: for two independent uniform points $U$ and $V$, the explicit distance
+  $D^*(U,V)$ of the limit has the law of $Z_U-\min Z$. In the Brownian case it is proved
+  ([`brownianTwoPointIdentity`](LevyMaps/Statements/BrownianTwoPoint.lean)); in the stable case it is a named
+  hypothesis, `StableTwoPointIdentity`.
+- **Constant of the Brownian case.** When $X$ has no jumps, with $\beta$ the coefficient of $\lambda^2$ in
+  $\psi$, the factor is $(2\beta)^{1/4}/\sqrt3$, where the paper prints
+  $\sqrt{\beta/3}$.
 - **Two uniform points (Theorems 2.3(4) and 6.3).** The identity between $D(U,V)$ and $Z_U-\min Z$ is
   proved in law for two independent uniform points, and not as an identity between processes.
 - **Map distances.** They are indexed by the positions of the coding tree, and not by the list of vertices
@@ -91,9 +97,11 @@ conventions.
 ## Verify
 
 The project pins Lean `v4.35.0`, Mathlib `v4.35.0` (commit
-`56a005855ea17e0b0958f73ec801ae140b0a1679`) and
-[random-trees-lean](https://github.com/igor-kortchemski/random-trees-lean) `v1.1.2` (commit
-`2c870a62a4ce3c51a451342f7d4431b7d3a559c1`), locked in [lake-manifest.json](lake-manifest.json).
+`56a005855ea17e0b0958f73ec801ae140b0a1679`),
+[random-trees-lean](https://github.com/igor-kortchemski/random-trees-lean) `v1.1.3` (commit
+`00c8fa9588371dbdf4b4badb2f446110bf65d920`) and
+[brownian-map-lean](https://github.com/igor-kortchemski/brownian-map-lean) `v0.2.0` (commit
+`07325bb0267b1f2f2d9bcab68c39e87285e96d1d`), locked in [lake-manifest.json](lake-manifest.json).
 Install Lean with the [official guide](https://leanprover-community.github.io/install/project.html),
 then run:
 

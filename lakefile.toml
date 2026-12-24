@@ -15,8 +15,14 @@ rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 [[require]]
 name = "bgw"
 git = "https://github.com/igor-kortchemski/random-trees-lean.git"
-# random-trees-lean v1.1.2
-rev = "2c870a62a4ce3c51a451342f7d4431b7d3a559c1"
+# random-trees-lean v1.1.3
+rev = "00c8fa9588371dbdf4b4badb2f446110bf65d920"
+
+[[require]]
+name = "brownianMap"
+git = "https://github.com/igor-kortchemski/brownian-map-lean.git"
+# brownian-map-lean v0.2.0
+rev = "07325bb0267b1f2f2d9bcab68c39e87285e96d1d"
 
 [[lean_lib]]
 name = "LevyMaps"

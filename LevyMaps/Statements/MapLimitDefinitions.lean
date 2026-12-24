@@ -116,8 +116,8 @@ def MapStarTwoPointIdentity (L : ProbabilityMeasure (D 1 ℝ × C(I, ℝ))) : Pr
       mapDistStar p.1.1 p.1.2 p.2.1 p.2.2)
     (fun p : (D 1 ℝ × C(I, ℝ)) × (I × I) => labelsAboveMin p.1.2 p.2.1) law law
 
-/-- The named hypothesis of Theorem 2.3(5) for the Brownian labelled excursion.
-It is the two-point identity for the Brownian sphere in the scale of the labels. -/
+/-- The two-point identity for the Brownian labelled excursion, in the scale of its labels. It is
+used for Theorem 2.3(5) and proved in `brownianTwoPointIdentity`. -/
 abbrev BrownianTwoPointIdentity (L : ProbabilityMeasure (D 1 ℝ × C(I, ℝ))) : Prop :=
   MapStarTwoPointIdentity L
 

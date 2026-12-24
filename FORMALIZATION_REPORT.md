@@ -211,7 +211,7 @@ proofs are not transcriptions of the paper's, and differ in particular in the fo
 ## Verification
 
 These checks were run on 24 December 2026, on one Linux machine, on the Lean sources of commit
-`2cb5610`. The next commit changes only this section and the axiom script.
+`3f80585`. The next commit changes only this section.
 
 - **Build from a fresh clone:** `lake build LevyMaps LevyMapsChallenge LevyMapsSolution`, with the
   dependencies at the commits of `lake-manifest.json`. No error; the only `sorry`s are those of the three
@@ -225,7 +225,8 @@ These checks were run on 24 December 2026, on one Linux machine, on the Lean sou
   without a sandbox. The 22 other results have no compared statement.
 - **Statements:** AI reviewers that had not written them compared the three Challenges and the library
   statements of the 22 other results with the paper. They found them faithful, with the differences listed
-  above.
+  above. The statements of the Brownian case of Theorems 2.3 and 6.3, changed since `634b505`, were
+  reviewed again.
 
 The official verification of [Palomar](https://github.com/PalomarRegistry), in its full mode, passed on
 23 December 2026 on the earlier commit `773e28e`, for Theorems [1.1](https://github.com/igor-kortchemski/levy-looptrees-maps/actions/runs/51334834986),

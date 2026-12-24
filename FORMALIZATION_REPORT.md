@@ -199,21 +199,25 @@ proofs are not transcriptions of the paper's, and differ in particular in the fo
 
 ## Verification
 
-These checks were run on 23 December 2026, on one Linux machine. They cover the Lean sources of commit
-`f1547e2`; the commits after it change only documentation.
+These checks were run on 24 December 2026, on one Linux machine, on the Lean sources of commit
+`2cb5610`. The next commit changes only this section and the axiom script.
 
-- **Build from a fresh clone** of commit `d84d434`: `lake build LevyMaps LevyMapsChallenge LevyMapsSolution`,
-  with the dependencies at the commits of `lake-manifest.json`. No error; the only `sorry`s are those of
-  the three Challenges. Commit `f1547e2` then added one Mathlib import to `LevyMapsSolution/Theorem11.lean`,
-  so that a repeated definition uses the same instance as in the Challenge; that file was rebuilt.
-- **Axioms:** the three compared theorems and the library theorems of the table above depend only on
+- **Build from a fresh clone:** `lake build LevyMaps LevyMapsChallenge LevyMapsSolution`, with the
+  dependencies at the commits of `lake-manifest.json`. No error; the only `sorry`s are those of the three
+  Challenges.
+- **Axioms:** `lake env lean scripts/Axioms.lean`, run after the build in the same clone. The theorems of the
+  tables above, and all the other theorems of `LevyMaps/Statements` and `LevyMapsSolution`, depend only on
   `propext`, `Classical.choice` and `Quot.sound`.
-- **Comparison** with `scripts/local_compare.py`: the compared theorem and all the constants that it
-  reaches agree in the Challenge and in the Solution, only the permitted axioms are used, and the
-  Solution replays in `leanchecker` and in NanoDa. It passed for Theorem 1.1 at commit `f1547e2`, and
-  for Theorems 1.2 and 6.2 at commit `d84d434`, whose sources for these two theorems are the same.
-- **Statements:** an AI reviewer that had not written them compared the three Challenges with the paper
-  and found them faithful, with the differences listed above.
+- **Comparison** with `scripts/local_compare.py`, for Theorems 1.1, 1.2 and 6.2: the compared theorem and
+  all the constants that it reaches agree in the Challenge and in the Solution, only the permitted axioms
+  are used, and the Solution replays in `leanchecker` and in NanoDa. The script is a local diagnostic,
+  without a sandbox. The 22 other results have no compared statement.
+- **Statements:** AI reviewers that had not written them compared the three Challenges and the library
+  statements of the 22 other results with the paper. They found them faithful, with the differences listed
+  above.
 
-The comparison script is a local diagnostic, without a sandbox. The official verification of Palomar has
-not been run.
+The official verification of [Palomar](https://github.com/PalomarRegistry), in its full mode, passed on
+23 December 2026 on the earlier commit `773e28e`, for Theorems [1.1](https://github.com/igor-kortchemski/levy-looptrees-maps/actions/runs/51334834986),
+[1.2](https://github.com/igor-kortchemski/levy-looptrees-maps/actions/runs/51334841188) and
+[6.2](https://github.com/igor-kortchemski/levy-looptrees-maps/actions/runs/51334846970). It has not
+been run on the later commits.

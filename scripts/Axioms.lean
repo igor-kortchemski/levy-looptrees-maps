@@ -66,7 +66,7 @@ run_cmd do
     unless (`LevyMaps.Statements).isPrefixOf mod || (`LevyMapsSolution).isPrefixOf mod do continue
     unless (i matches .thmInfo _) && !c.isInternal do continue
     let bad := (← liftCoreM (collectAxioms c)).filter fun a =>
-      ![``propext, ``Classical.choice, ``Quot.sound].contains a
+      !#[``propext, ``Classical.choice, ``Quot.sound].contains a
     unless bad.isEmpty do throwError "{c} depends on {bad}"
     n := n + 1
   logInfo m!"{n} theorems checked, standard axioms only"
